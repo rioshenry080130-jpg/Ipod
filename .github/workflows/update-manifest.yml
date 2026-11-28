@@ -1,0 +1,52 @@
+name: Update music manifest
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "music/**"
+
+permissions:
+  contents: write
+
+jobs:
+  build-manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate music/manifest.json
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const musicDir = path.join(process.cwd(), "music");
+            const files = fs.existsSync(musicDir)
+              ? fs.readdirSync(musicDir).filter((f) => f.toLowerCase().endsWith(".mp3")).sort()
+              : [];
+            const tracks = files.map((file) => {
+              const base = file.replace(/\.mp3$/i, "");
+              const parts = base.split(" - ");
+              const artist = parts.length > 1 ? parts[0].trim() : "Unknown Artist";
+              const title = parts.length > 1 ? parts.slice(1).join(" - ").trim() : base.trim();
+              return {
+                title,
+                artist,
+                album: "Single",
+                genre: "Indie",
+                file
+              };
+            });
+            fs.writeFileSync(path.join(musicDir, "manifest.json"), JSON.stringify({ tracks }, null, 2) + "\n");
+          '
+
+      - name: Commit updated manifest.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add music/manifest.json
+          if ! git diff --staged --quiet; then
+            git commit -m "Auto-update music/manifest.json"
+            git push
+          fi
