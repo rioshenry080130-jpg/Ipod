@@ -1,0 +1,2414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="iPod" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0a0a0c" />
+  <title>iPod Classic Web Player</title>
+  <style>
+    /* ==========================================================================
+       1. CSS VARIABLES & CHASSIS / SCREEN THEMES
+       ========================================================================== */
+    :root {
+      --bg-outer: #0a0a0c;
+      /* Default Chassis: Sky Blue */
+      --chassis-bg: linear-gradient(145deg, #c6d6e3 0%, #9eb3c4 48%, #7e96aa 100%);
+      --chassis-edge-light: rgba(255, 255, 255, 0.65);
+      --chassis-edge-dark: rgba(20, 30, 40, 0.6);
+      --wheel-bg: #f4f6f8;
+      --wheel-text: #5a6570;
+      --wheel-border: rgba(0, 0, 0, 0.08);
+      --center-btn-bg: linear-gradient(145deg, #9eb3c4, #c8d7e4);
+      --center-btn-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.25), 0 1px 1px rgba(255, 255, 255, 0.7);
+
+      /* Default Screen: Light Mode */
+      --screen-bg: #f8f9fa;
+      --screen-surface: #ffffff;
+      --screen-header-bg: linear-gradient(180deg, #f2f4f7 0%, #e4e7ec 100%);
+      --screen-border: #d0d5dd;
+      --text-primary: #101828;
+      --text-secondary: #667085;
+      --list-divider: #eaecf0;
+      --highlight-bg: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      --highlight-text: #ffffff;
+      --icon-color: #475467;
+    }
+
+    /* Chassis Theme: Space Gray */
+    [data-theme="space-gray"] {
+      --chassis-bg: linear-gradient(145deg, #4b4d52 0%, #2e3034 50%, #1c1d20 100%);
+      --chassis-edge-light: rgba(255, 255, 255, 0.22);
+      --chassis-edge-dark: rgba(0, 0, 0, 0.85);
+      --wheel-bg: #1f2023;
+      --wheel-text: #a1a1aa;
+      --wheel-border: rgba(255, 255, 255, 0.06);
+      --center-btn-bg: linear-gradient(145deg, #27282c, #3f4146);
+      --center-btn-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65), 0 1px 1px rgba(255, 255, 255, 0.12);
+
+      /* Auto Dark Screen on Space Gray */
+      --screen-bg: #121316;
+      --screen-surface: #18191d;
+      --screen-header-bg: linear-gradient(180deg, #26282e 0%, #18191d 100%);
+      --screen-border: #2c2e35;
+      --text-primary: #f4f4f5;
+      --text-secondary: #9ca3af;
+      --list-divider: #24262c;
+      --highlight-bg: linear-gradient(180deg, #4f8ef7 0%, #2563eb 100%);
+      --highlight-text: #ffffff;
+      --icon-color: #d1d5db;
+    }
+
+    /* Chassis Theme: Silver */
+    [data-theme="silver"] {
+      --chassis-bg: linear-gradient(145deg, #ffffff 0%, #eaedf1 55%, #cfd5dd 100%);
+      --chassis-edge-light: rgba(255, 255, 255, 0.95);
+      --chassis-edge-dark: rgba(0, 0, 0, 0.25);
+      --wheel-bg: #e5e8ed;
+      --wheel-text: #525866;
+      --wheel-border: rgba(0, 0, 0, 0.08);
+      --center-btn-bg: linear-gradient(145deg, #d7dce3, #f8fafc);
+      --center-btn-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.16), 0 1px 1px rgba(255, 255, 255, 0.9);
+    }
+
+    /* Chassis Theme: Rose Pink */
+    [data-theme="rose-pink"] {
+      --chassis-bg: linear-gradient(145deg, #ecc0c3 0%, #d49a9f 50%, #b6797e 100%);
+      --chassis-edge-light: rgba(255, 240, 242, 0.7);
+      --chassis-edge-dark: rgba(65, 25, 30, 0.45);
+      --wheel-bg: #fbf8f8;
+      --wheel-text: #7a5c5f;
+      --wheel-border: rgba(0, 0, 0, 0.07);
+      --center-btn-bg: linear-gradient(145deg, #cc9196, #e9bec1);
+      --center-btn-shadow: inset 0 2px 5px rgba(80, 30, 35, 0.25), 0 1px 1px rgba(255, 255, 255, 0.75);
+    }
+
+    /* Explicit Screen Theme Overrides */
+    [data-screen-mode="dark"] {
+      --screen-bg: #121316;
+      --screen-surface: #18191d;
+      --screen-header-bg: linear-gradient(180deg, #26282e 0%, #18191d 100%);
+      --screen-border: #2c2e35;
+      --text-primary: #f4f4f5;
+      --text-secondary: #9ca3af;
+      --list-divider: #24262c;
+      --highlight-bg: linear-gradient(180deg, #4f8ef7 0%, #2563eb 100%);
+      --highlight-text: #ffffff;
+      --icon-color: #d1d5db;
+    }
+
+    [data-screen-mode="light"] {
+      --screen-bg: #f8f9fa;
+      --screen-surface: #ffffff;
+      --screen-header-bg: linear-gradient(180deg, #f2f4f7 0%, #e4e7ec 100%);
+      --screen-border: #d0d5dd;
+      --text-primary: #101828;
+      --text-secondary: #667085;
+      --list-divider: #eaecf0;
+      --highlight-bg: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      --highlight-text: #ffffff;
+      --icon-color: #475467;
+    }
+
+    /* ==========================================================================
+       2. GLOBAL RESET & RESPONSIVE CHASSIS LAYOUT
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #0a0a0c;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: env(safe-area-inset-top, 12px) 12px env(safe-area-inset-bottom, 12px) 12px;
+    }
+
+    .ipod-chassis {
+      position: relative;
+      width: 100%;
+      max-width: 372px;
+      height: 100%;
+      max-height: 752px;
+      min-height: 520px;
+      background: var(--chassis-bg);
+      border-radius: 40px;
+      padding: 24px 20px 26px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow:
+        inset 0 2px 4px var(--chassis-edge-light),
+        inset 0 -4px 10px var(--chassis-edge-dark),
+        inset 3px 0 8px rgba(255, 255, 255, 0.25),
+        inset -3px 0 8px rgba(0, 0, 0, 0.25),
+        0 25px 60px rgba(0, 0, 0, 0.85);
+      transition: background 0.3s ease;
+    }
+
+    .ipod-chassis::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 40px;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.02) 0px,
+        rgba(255, 255, 255, 0.02) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       3. LCD SCREEN & TOP STATUS BAR
+       ========================================================================== */
+    .screen-bezel {
+      width: 100%;
+      flex: 1 1 auto;
+      max-height: 49%;
+      min-height: 230px;
+      background: #0d0e11;
+      border-radius: 14px;
+      padding: 4px;
+      box-shadow:
+        inset 0 2px 6px rgba(0, 0, 0, 0.85),
+        0 1px 1px var(--chassis-edge-light);
+      display: flex;
+      flex-direction: column;
+      z-index: 2;
+    }
+
+    .screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--screen-bg);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      color: var(--text-primary);
+    }
+
+    .status-bar {
+      height: 26px;
+      min-height: 26px;
+      padding: 0 10px;
+      background: var(--screen-header-bg);
+      border-bottom: 1px solid var(--screen-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      z-index: 10;
+    }
+
+    .status-title {
+      max-width: 44%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-clock {
+      font-variant-numeric: tabular-nums;
+      opacity: 0.9;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-icons svg {
+      width: 13px;
+      height: 13px;
+      fill: currentColor;
+    }
+
+    .battery-icon {
+      display: inline-flex;
+      align-items: center;
+      width: 20px;
+      height: 10px;
+      border: 1.4px solid currentColor;
+      border-radius: 2.5px;
+      padding: 1px;
+      position: relative;
+    }
+
+    .battery-icon::after {
+      content: "";
+      position: absolute;
+      right: -3px;
+      top: 2px;
+      width: 2px;
+      height: 4px;
+      background: currentColor;
+      border-radius: 0 1px 1px 0;
+    }
+
+    .battery-fill {
+      width: 85%;
+      height: 100%;
+      background: currentColor;
+      border-radius: 1px;
+    }
+
+    .screen-body {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+      background: var(--screen-surface);
+    }
+
+    /* ==========================================================================
+       4. FULL-WIDTH MENU LISTS (PICTURE-FREE MAIN MENU)
+       ========================================================================== */
+    .menu-view {
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: var(--screen-surface);
+      scrollbar-width: none;
+    }
+
+    .menu-view::-webkit-scrollbar {
+      display: none;
+    }
+
+    .menu-item {
+      width: 100%;
+      min-height: 36px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--list-divider);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .menu-item.active {
+      background: var(--highlight-bg);
+      color: var(--highlight-text);
+      font-weight: 600;
+    }
+
+    .menu-item-left {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-right: 8px;
+    }
+
+    .menu-item-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .menu-item-sub {
+      font-size: 11px;
+      opacity: 0.72;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .menu-item-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      opacity: 0.85;
+      flex-shrink: 0;
+    }
+
+    .chevron {
+      width: 7px;
+      height: 11px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+      opacity: 0.65;
+    }
+
+    .menu-item.active .chevron {
+      opacity: 1;
+    }
+
+    /* ==========================================================================
+       5. 3D COVER FLOW ALBUMS VIEW
+       ========================================================================== */
+    .coverflow-view {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(180deg, var(--screen-surface) 0%, var(--screen-bg) 100%);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .cf-topbar {
+      height: 28px;
+      padding: 4px 10px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--icon-color);
+      z-index: 5;
+    }
+
+    .cf-btn {
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+    }
+
+    .cf-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      perspective: 750px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: pan-y;
+    }
+
+    .cf-card {
+      position: absolute;
+      width: 124px;
+      height: 124px;
+      border-radius: 4px;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28);
+    }
+
+    .cf-art {
+      width: 100%;
+      height: 100%;
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .cf-reflection {
+      position: absolute;
+      top: 102%;
+      left: 0;
+      width: 100%;
+      height: 55%;
+      border-radius: 4px;
+      transform: scaleY(-1);
+      opacity: 0.24;
+      pointer-events: none;
+      overflow: hidden;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, transparent 80%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, transparent 80%);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .cf-meta {
+      text-align: center;
+      padding: 6px 14px 12px 14px;
+      z-index: 5;
+    }
+
+    .cf-album-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cf-album-artist {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ==========================================================================
+       6. NOW PLAYING VIEW
+       ========================================================================== */
+    .now-playing-view {
+      width: 100%;
+      height: 100%;
+      background: var(--screen-surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 6px 12px 10px 12px;
+    }
+
+    .np-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 22px;
+      color: var(--icon-color);
+    }
+
+    .np-controls-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .np-toggle-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 3px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      opacity: 0.55;
+    }
+
+    .np-toggle-btn.active {
+      opacity: 1;
+      color: #2563eb;
+    }
+
+    .np-main {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      padding: 4px 0;
+    }
+
+    .np-art-wrapper {
+      width: 112px;
+      height: 112px;
+      flex-shrink: 0;
+      perspective: 420px;
+      position: relative;
+    }
+
+    .np-art {
+      width: 100%;
+      height: 100%;
+      border-radius: 4px;
+      transform: rotateY(14deg);
+      box-shadow: -4px 8px 18px rgba(0, 0, 0, 0.26);
+      overflow: hidden;
+      position: relative;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .np-art-reflection {
+      position: absolute;
+      top: 102%;
+      left: 0;
+      width: 100%;
+      height: 36%;
+      border-radius: 4px;
+      transform: rotateY(14deg) scaleY(-1);
+      opacity: 0.22;
+      pointer-events: none;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.8) 0%, transparent 90%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.8) 0%, transparent 90%);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .np-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .np-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .np-artist {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .np-album {
+      font-size: 12px;
+      color: var(--text-secondary);
+      opacity: 0.85;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .np-counter {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .np-scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      margin-top: 4px;
+    }
+
+    .scrubber-track {
+      position: relative;
+      flex: 1;
+      height: 14px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .scrubber-rail {
+      width: 100%;
+      height: 4px;
+      background: var(--list-divider);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .scrubber-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--text-primary);
+      border-radius: 99px;
+    }
+
+    .scrubber-knob {
+      position: absolute;
+      left: 0%;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      transform: translateX(-50%);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    .np-dots {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .np-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--list-divider);
+    }
+
+    .np-dot.active {
+      background: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       7. INTERACTIVE TACTILE CLICK WHEEL
+       ========================================================================== */
+    .wheel-section {
+      flex: 1 1 auto;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 14px;
+      z-index: 2;
+    }
+
+    .click-wheel {
+      position: relative;
+      width: 222px;
+      height: 222px;
+      max-width: 62vw;
+      max-height: 62vw;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: var(--wheel-bg);
+      border: 1px solid var(--wheel-border);
+      box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.16),
+        inset 0 1px 2px rgba(255, 255, 255, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .click-wheel:active {
+      cursor: grabbing;
+    }
+
+    .wheel-btn {
+      position: absolute;
+      background: none;
+      border: none;
+      color: var(--wheel-text);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      cursor: pointer;
+    }
+
+    .wheel-btn:active {
+      opacity: 0.65;
+    }
+
+    .wheel-btn-menu {
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .wheel-btn-play {
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .wheel-btn-prev {
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .wheel-btn-next {
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .wheel-center {
+      width: 36%;
+      height: 36%;
+      border-radius: 50%;
+      background: var(--center-btn-bg);
+      box-shadow: var(--center-btn-shadow);
+      border: none;
+      cursor: pointer;
+      z-index: 3;
+    }
+
+    .wheel-center:active {
+      transform: scale(0.94);
+    }
+
+    /* ==========================================================================
+       8. TOAST NOTIFICATION
+       ========================================================================== */
+    .ipod-toast {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 99px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 30;
+      white-space: nowrap;
+    }
+
+    .ipod-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-height: 620px) {
+      .ipod-chassis {
+        padding: 16px 16px 18px 16px;
+        border-radius: 32px;
+      }
+      .click-wheel {
+        width: 184px;
+        height: 184px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hidden File Input for Local Audio Import (iOS Safari / Files App Compatible) -->
+  <input
+    type="file"
+    id="musicFileInput"
+    accept="audio/*,.mp3,.m4a,.wav,.aac,.flac,.ogg"
+    multiple
+    style="position:fixed;top:-100px;left:-100px;width:1px;height:1px;opacity:0;"
+  />
+
+  <!-- Main iPod Hardware Chassis -->
+  <main class="ipod-chassis" id="ipodChassis" aria-label="iPod Classic Music Player">
+
+    <!-- LCD Screen Bezel -->
+    <section class="screen-bezel">
+      <div class="screen" id="ipodScreen">
+
+        <!-- Top Status Bar -->
+        <header class="status-bar">
+          <div class="status-title" id="statusTitle">iPod</div>
+          <div class="status-clock" id="statusClock">12:00</div>
+          <div class="status-icons">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M11 5L6 9H2v6h4l5 4V5zm4.5 7c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
+            </svg>
+            <span id="statusPlayState" style="display:flex;align-items:center;">
+              <svg viewBox="0 0 24 24" width="11" height="11"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </span>
+            <div class="battery-icon" title="Battery 85%">
+              <div class="battery-fill"></div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Dynamic Screen Viewport -->
+        <div class="screen-body" id="screenBody"></div>
+
+        <!-- In-Screen Toast -->
+        <div class="ipod-toast" id="ipodToast"></div>
+      </div>
+    </section>
+
+    <!-- Tactile Click Wheel -->
+    <section class="wheel-section">
+      <div class="click-wheel" id="clickWheel" role="region" aria-label="iPod Click Wheel">
+
+        <button class="wheel-btn wheel-btn-menu" id="btnMenu" type="button" aria-label="Menu">MENU</button>
+
+        <button class="wheel-btn wheel-btn-prev" id="btnPrev" type="button" aria-label="Previous Track">
+          <svg width="18" height="14" viewBox="0 0 24 18" fill="currentColor">
+            <rect x="0" y="2" width="3" height="14" rx="1"/>
+            <polygon points="13,9 3,2 3,16" transform="rotate(180 8 9)"/>
+            <polygon points="23,9 13,2 13,16" transform="rotate(180 18 9)"/>
+          </svg>
+        </button>
+
+        <button class="wheel-btn wheel-btn-next" id="btnNext" type="button" aria-label="Next Track">
+          <svg width="18" height="14" viewBox="0 0 24 18" fill="currentColor">
+            <polygon points="1,2 11,9 1,16"/>
+            <polygon points="11,2 21,9 11,16"/>
+            <rect x="21" y="2" width="3" height="14" rx="1"/>
+          </svg>
+        </button>
+
+        <button class="wheel-btn wheel-btn-play" id="btnPlay" type="button" aria-label="Play or Pause">
+          <svg width="20" height="14" viewBox="0 0 26 16" fill="currentColor">
+            <polygon points="2,1 12,8 2,15"/>
+            <rect x="15" y="2" width="3.5" height="12" rx="1"/>
+            <rect x="21" y="2" width="3.5" height="12" rx="1"/>
+          </svg>
+        </button>
+
+        <button class="wheel-center" id="btnSelect" type="button" aria-label="Select"></button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * CLASSIC IPOD WEB APPLICATION
+     * - Guaranteed Synchronous Boot (Zero async blockers before initial render)
+     * - Picture-Free Full-Width Main Menu
+     * - Add Songs from Files (Main Menu, Songs List, Settings) + ID3v2 Parser
+     * - Safe IndexedDB Persistence with In-Memory Fallback
+     * - 3D Cover Flow & Now Playing Views
+     * - Synthesized Web Audio Click Wheel & Built-in Ambient/Jazz/Synthwave Demos
+     * ============================================================================
+     */
+
+    /* --------------------------------------------------------------------------
+       1. PROCEDURAL SVG ALBUM COVER GENERATOR & BUILT-IN DEMO TRACKS
+       -------------------------------------------------------------------------- */
+    function makeCoverSVGDataUri(title, subtitle, c1, c2, c3, shapeType) {
+      const safeTitle = String(title || '').replace(/[<>&'"]/g, '');
+      const safeSub = String(subtitle || '').replace(/[<>&'"]/g, '');
+      let motif = '';
+      if (shapeType === 'jazz') {
+        motif = `<circle cx="148" cy="64" r="46" fill="${c3}" opacity="0.35"/><circle cx="148" cy="64" r="24" fill="${c3}" opacity="0.55"/>`;
+      } else if (shapeType === 'daybreak') {
+        motif = `<circle cx="100" cy="88" r="38" fill="#fff3c4" opacity="0.75"/><rect x="0" y="102" width="200" height="98" fill="${c3}" opacity="0.45"/>`;
+      } else if (shapeType === 'ambient') {
+        motif = `<path d="M0,120 Q50,80 100,115 T200,105 L200,200 L0,200 Z" fill="${c3}" opacity="0.45"/>`;
+      } else {
+        motif = `<polygon points="100,26 172,146 28,146" fill="none" stroke="${c3}" stroke-width="4" opacity="0.65"/>`;
+      }
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${c1}"/>
+            <stop offset="100%" stop-color="${c2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="200" height="200" fill="url(#g)"/>
+        ${motif}
+        <text x="14" y="164" fill="#ffffff" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-weight="800" font-size="18">${safeTitle}</text>
+        <text x="14" y="182" fill="#ffffff" fill-opacity="0.85" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-weight="600" font-size="10" letter-spacing="1">${safeSub}</text>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    const DEMO_TRACKS = [
+      {
+        id: 'demo-1',
+        title: 'Midnight Blue',
+        artist: 'The Waves',
+        album: 'Midnight Blue',
+        genre: 'Jazz Standard',
+        duration: 135,
+        isDemo: true,
+        synthPreset: 'jazz',
+        artworkUrl: makeCoverSVGDataUri('Midnight Blue', 'JAZZ STANDARD', '#d99b26', '#4a2c04', '#fde68a', 'jazz')
+      },
+      {
+        id: 'demo-2',
+        title: 'Daybreak',
+        artist: 'Cloud Nine',
+        album: 'Daybreak',
+        genre: 'Chillhop',
+        duration: 112,
+        isDemo: true,
+        synthPreset: 'daybreak',
+        artworkUrl: makeCoverSVGDataUri('Daybreak', 'CHILLHOP SESSIONS', '#f3a683', '#574b90', '#ffeaa7', 'daybreak')
+      },
+      {
+        id: 'demo-3',
+        title: 'Awake',
+        artist: 'Ambient Collective',
+        album: 'Awake',
+        genre: 'Ambient',
+        duration: 148,
+        isDemo: true,
+        synthPreset: 'ambient',
+        artworkUrl: makeCoverSVGDataUri('Awake', 'AMBIENT / DRIFT', '#00cec9', '#0984e3', '#dff9fb', 'ambient')
+      },
+      {
+        id: 'demo-4',
+        title: 'Late Night Drive',
+        artist: 'Neon Horizon',
+        album: 'Drive',
+        genre: 'Synthwave',
+        duration: 124,
+        isDemo: true,
+        synthPreset: 'drive',
+        artworkUrl: makeCoverSVGDataUri('Drive', 'SYNTHWAVE EP', '#6c5ce7', '#1e1338', '#ff7675', 'drive')
+      }
+    ];
+
+    const IMPORT_PALETTES = [
+      ['#2b5876', '#4e4376', '#a8c0ff', 'ambient'],
+      ['#134e5e', '#71b280', '#d4fc79', 'daybreak'],
+      ['#c33764', '#1d2671', '#ff9a9e', 'drive'],
+      ['#373b44', '#4286f4', '#90cdf4', 'jazz']
+    ];
+
+    /* --------------------------------------------------------------------------
+       2. SAFE STORAGE HELPERS (LocalStorage + Unguarded-Free IndexedDB)
+       -------------------------------------------------------------------------- */
+    function safeGetPref(key, fallback) {
+      try {
+        return localStorage.getItem(key) || fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeSetPref(key, val) {
+      try {
+        localStorage.setItem(key, val);
+      } catch (e) {
+        // Ignore storage quota / sandbox restrictions
+      }
+    }
+
+    const DB_NAME = 'iPodClassicOfflineDB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'songs';
+
+    function openSongsDB() {
+      return new Promise((resolve) => {
+        try {
+          if (typeof indexedDB === 'undefined') {
+            resolve(null);
+            return;
+          }
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            try {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+              }
+            } catch (err) {
+              // Ignore upgrade error
+            }
+          };
+          req.onsuccess = (e) => resolve(e.target.result);
+          req.onerror = () => resolve(null);
+          req.onblocked = () => resolve(null);
+        } catch (err) {
+          resolve(null);
+        }
+      });
+    }
+
+    async function saveTrackToDB(record) {
+      try {
+        const db = await openSongsDB();
+        if (!db) return false;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).put(record);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (e) {
+            resolve(false);
+          }
+        });
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function loadTracksFromDB() {
+      try {
+        const db = await openSongsDB();
+        if (!db) return [];
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const req = tx.objectStore(STORE_NAME).getAll();
+            req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+            req.onerror = () => resolve([]);
+          } catch (e) {
+            resolve([]);
+          }
+        });
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function clearTracksFromDB() {
+      try {
+        const db = await openSongsDB();
+        if (!db) return false;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).clear();
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (e) {
+            resolve(false);
+          }
+        });
+      } catch (e) {
+        return false;
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       3. WEB AUDIO API CLICK WHEEL & SYNTHESIZED DEMO PLAYER
+       -------------------------------------------------------------------------- */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.clickEnabled = safeGetPref('ipod_click_sound', 'true') !== 'false';
+        this.synthInterval = null;
+        this.step = 0;
+      }
+
+      ensureContext() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        } catch (e) {
+          // AudioContext blocked until gesture
+        }
+      }
+
+      playClick() {
+        if (!this.clickEnabled) return;
+        try {
+          this.ensureContext();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1350, now);
+          osc.frequency.exponentialRampToValueAtTime(280, now + 0.016);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.016);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.018);
+        } catch (e) {
+          // Ignore click audio error
+        }
+      }
+
+      startSynthDemo(preset) {
+        this.stopSynthDemo();
+        this.ensureContext();
+        if (!this.ctx) return;
+
+        const scales = {
+          jazz: [261.63, 311.13, 392.00, 466.16, 523.25],
+          daybreak: [293.66, 369.99, 440.00, 554.37, 659.25],
+          ambient: [220.00, 261.63, 329.63, 392.00, 493.88],
+          drive: [196.00, 233.08, 293.66, 349.23, 466.16]
+        };
+        const notes = scales[preset] || scales.jazz;
+        this.step = 0;
+
+        const triggerNote = () => {
+          try {
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const freq = notes[this.step % notes.length];
+            this.step++;
+
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = preset === 'drive' ? 'sawtooth' : 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.045, now + 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.85);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.9);
+          } catch (e) {
+            // Ignore synth step error
+          }
+        };
+
+        triggerNote();
+        this.synthInterval = setInterval(triggerNote, 650);
+      }
+
+      stopSynthDemo() {
+        if (this.synthInterval) {
+          clearInterval(this.synthInterval);
+          this.synthInterval = null;
+        }
+      }
+    }
+
+    const soundEngine = new SoundEngine();
+
+    /* --------------------------------------------------------------------------
+       4. APPLICATION STATE & HTML5 AUDIO ELEMENT
+       -------------------------------------------------------------------------- */
+    const state = {
+      theme: safeGetPref('ipod_theme', 'sky-blue'),
+      screenMode: safeGetPref('ipod_screen_mode', 'auto'),
+      tracks: [...DEMO_TRACKS],
+      queue: [...DEMO_TRACKS],
+      currentTrackIndex: 0,
+      isPlaying: false,
+      currentTime: 0,
+      duration: DEMO_TRACKS[0].duration,
+      shuffle: false,
+      repeat: 'off', // 'off' | 'all' | 'one'
+      viewStack: [{ type: 'main-menu', title: 'iPod', selectedIndex: 0 }],
+      coverFlowIndex: 0,
+      coverFlowSortAsc: true
+    };
+
+    const htmlAudio = new Audio();
+    htmlAudio.preload = 'metadata';
+    let demoTimer = null;
+
+    /* --------------------------------------------------------------------------
+       5. DOM REFERENCES & UI HELPERS
+       -------------------------------------------------------------------------- */
+    const statusTitleEl = document.getElementById('statusTitle');
+    const statusClockEl = document.getElementById('statusClock');
+    const statusPlayStateEl = document.getElementById('statusPlayState');
+    const screenBodyEl = document.getElementById('screenBody');
+    const toastEl = document.getElementById('ipodToast');
+    const musicFileInput = document.getElementById('musicFileInput');
+    let toastTimeout = null;
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    function showToast(msg) {
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toastEl.classList.remove('show');
+      }, 2200);
+    }
+
+    function applyTheme(themeKey) {
+      state.theme = themeKey;
+      safeSetPref('ipod_theme', themeKey);
+      if (themeKey === 'sky-blue') {
+        document.documentElement.removeAttribute('data-theme');
+      } else {
+        document.documentElement.setAttribute('data-theme', themeKey);
+      }
+    }
+
+    function applyScreenMode(mode) {
+      state.screenMode = mode;
+      safeSetPref('ipod_screen_mode', mode);
+      if (mode === 'auto') {
+        document.documentElement.removeAttribute('data-screen-mode');
+      } else {
+        document.documentElement.setAttribute('data-screen-mode', mode);
+      }
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const hrs = now.getHours();
+      const mins = now.getMinutes();
+      statusClockEl.textContent = `${hrs < 10 ? '0' : ''}${hrs}:${mins < 10 ? '0' : ''}${mins}`;
+    }
+
+    function updateStatusPlayIcon() {
+      if (state.isPlaying) {
+        statusPlayStateEl.innerHTML = `<svg viewBox="0 0 24 24" width="11" height="11"><polygon points="6,4 20,12 6,20"/></svg>`;
+      } else {
+        statusPlayStateEl.innerHTML = `<svg viewBox="0 0 24 24" width="11" height="11"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`;
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       6. AUDIO PLAYBACK ENGINE (LOCAL FILES + DEMO SYNTHS)
+       -------------------------------------------------------------------------- */
+    function getCurrentTrack() {
+      return state.queue[state.currentTrackIndex] || state.tracks[0];
+    }
+
+    function stopAllPlayback() {
+      state.isPlaying = false;
+      htmlAudio.pause();
+      soundEngine.stopSynthDemo();
+      if (demoTimer) {
+        clearInterval(demoTimer);
+        demoTimer = null;
+      }
+      updateStatusPlayIcon();
+    }
+
+    function loadAndPlayTrack(track, newQueue, autoPlay = true) {
+      if (!track) return;
+      if (Array.isArray(newQueue) && newQueue.length > 0) {
+        state.queue = [...newQueue];
+      }
+      const idx = state.queue.findIndex((t) => t.id === track.id);
+      state.currentTrackIndex = idx >= 0 ? idx : 0;
+
+      stopAllPlayback();
+      state.currentTime = 0;
+      state.duration = track.duration || 120;
+
+      if (track.isDemo) {
+        htmlAudio.removeAttribute('src');
+        if (autoPlay) {
+          resumePlayback();
+        }
+      } else if (track.blobUrl) {
+        htmlAudio.src = track.blobUrl;
+        if (autoPlay) {
+          resumePlayback();
+        }
+      }
+
+      if (currentView().type === 'now-playing') {
+        renderCurrentView();
+      }
+    }
+
+    function resumePlayback() {
+      const track = getCurrentTrack();
+      if (!track) return;
+
+      state.isPlaying = true;
+      updateStatusPlayIcon();
+
+      if (track.isDemo) {
+        soundEngine.startSynthDemo(track.synthPreset);
+        if (demoTimer) clearInterval(demoTimer);
+        demoTimer = setInterval(() => {
+          if (!state.isPlaying) return;
+          state.currentTime += 0.25;
+          if (state.currentTime >= state.duration) {
+            handleTrackEnded();
+          } else {
+            updateNowPlayingScrubber();
+          }
+        }, 250);
+      } else {
+        htmlAudio.play().catch(() => {
+          state.isPlaying = false;
+          updateStatusPlayIcon();
+        });
+      }
+    }
+
+    function togglePlayPause() {
+      soundEngine.playClick();
+      if (state.isPlaying) {
+        stopAllPlayback();
+      } else {
+        resumePlayback();
+      }
+    }
+
+    function handleTrackEnded() {
+      if (state.repeat === 'one') {
+        state.currentTime = 0;
+        if (!getCurrentTrack().isDemo) {
+          htmlAudio.currentTime = 0;
+          htmlAudio.play().catch(() => {});
+        }
+        return;
+      }
+      nextTrack(true);
+    }
+
+    function nextTrack(fromAutoEnd = false) {
+      if (state.queue.length === 0) return;
+      let nextIdx = state.currentTrackIndex + 1;
+      if (state.shuffle && state.queue.length > 1) {
+        nextIdx = Math.floor(Math.random() * state.queue.length);
+      } else if (nextIdx >= state.queue.length) {
+        if (fromAutoEnd && state.repeat === 'off') {
+          stopAllPlayback();
+          state.currentTime = 0;
+          updateNowPlayingScrubber();
+          return;
+        }
+        nextIdx = 0;
+      }
+      loadAndPlayTrack(state.queue[nextIdx], null, true);
+      if (currentView().type === 'now-playing') renderCurrentView();
+    }
+
+    function prevTrack() {
+      if (state.queue.length === 0) return;
+      if (state.currentTime > 4) {
+        seekToRatio(0);
+        return;
+      }
+      let prevIdx = state.currentTrackIndex - 1;
+      if (prevIdx < 0) prevIdx = state.queue.length - 1;
+      loadAndPlayTrack(state.queue[prevIdx], null, true);
+      if (currentView().type === 'now-playing') renderCurrentView();
+    }
+
+    function seekToRatio(ratio) {
+      const clamped = Math.max(0, Math.min(1, ratio));
+      const track = getCurrentTrack();
+      if (!track) return;
+      state.currentTime = clamped * state.duration;
+      if (!track.isDemo && htmlAudio.duration) {
+        htmlAudio.currentTime = clamped * htmlAudio.duration;
+      }
+      updateNowPlayingScrubber();
+    }
+
+    htmlAudio.addEventListener('loadedmetadata', () => {
+      const track = getCurrentTrack();
+      if (track && !track.isDemo && isFinite(htmlAudio.duration) && htmlAudio.duration > 0) {
+        track.duration = htmlAudio.duration;
+        state.duration = htmlAudio.duration;
+        updateNowPlayingScrubber();
+      }
+    });
+
+    htmlAudio.addEventListener('timeupdate', () => {
+      const track = getCurrentTrack();
+      if (track && !track.isDemo) {
+        state.currentTime = htmlAudio.currentTime;
+        if (isFinite(htmlAudio.duration) && htmlAudio.duration > 0) {
+          state.duration = htmlAudio.duration;
+        }
+        updateNowPlayingScrubber();
+      }
+    });
+
+    htmlAudio.addEventListener('ended', () => {
+      handleTrackEnded();
+    });
+
+    /* --------------------------------------------------------------------------
+       7. LOCAL FILE IMPORT & ZERO-DEPENDENCY ID3V2 PARSER
+       -------------------------------------------------------------------------- */
+    function triggerFilePicker() {
+      try {
+        musicFileInput.value = '';
+        musicFileInput.click();
+      } catch (e) {
+        showToast('Unable to open file picker');
+      }
+    }
+
+    function decodeSynchsafe(b0, b1, b2, b3) {
+      return ((b0 & 0x7f) << 21) | ((b1 & 0x7f) << 14) | ((b2 & 0x7f) << 7) | (b3 & 0x7f);
+    }
+
+    function decodeID3Text(bytes, encoding) {
+      if (!bytes || bytes.length === 0) return '';
+      try {
+        if (encoding === 1 || encoding === 2) {
+          return new TextDecoder(encoding === 1 ? 'utf-16' : 'utf-16be').decode(bytes).replace(/\0/g, '').trim();
+        }
+        if (encoding === 3) {
+          return new TextDecoder('utf-8').decode(bytes).replace(/\0/g, '').trim();
+        }
+        return new TextDecoder('iso-8859-1').decode(bytes).replace(/\0/g, '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    async function parseID3v2Metadata(file) {
+      const meta = { title: '', artist: '', album: '', artworkBlob: null };
+      try {
+        if (!file || !file.slice) return meta;
+        const headerBuf = await file.slice(0, 10).arrayBuffer();
+        const hView = new DataView(headerBuf);
+        if (
+          hView.byteLength < 10 ||
+          hView.getUint8(0) !== 0x49 ||
+          hView.getUint8(1) !== 0x44 ||
+          hView.getUint8(2) !== 0x33
+        ) {
+          return meta;
+        }
+
+        const version = hView.getUint8(3);
+        const flags = hView.getUint8(5);
+        const tagSize = decodeSynchsafe(
+          hView.getUint8(6),
+          hView.getUint8(7),
+          hView.getUint8(8),
+          hView.getUint8(9)
+        );
+
+        const maxRead = Math.min(tagSize + 10, 3 * 1024 * 1024);
+        const tagBuf = await file.slice(0, maxRead).arrayBuffer();
+        const bytes = new Uint8Array(tagBuf);
+        const view = new DataView(tagBuf);
+
+        let offset = 10;
+        if (flags & 0x40 && offset + 4 <= bytes.length) {
+          const extSize = version === 4
+            ? decodeSynchsafe(bytes[offset], bytes[offset + 1], bytes[offset + 2], bytes[offset + 3])
+            : view.getUint32(offset);
+          offset += extSize;
+        }
+
+        while (offset + 10 <= bytes.length) {
+          if (bytes[offset] === 0) break;
+          const frameId = String.fromCharCode(bytes[offset], bytes[offset + 1], bytes[offset + 2], bytes[offset + 3]);
+          const frameSize = version === 4
+            ? decodeSynchsafe(bytes[offset + 4], bytes[offset + 5], bytes[offset + 6], bytes[offset + 7])
+            : view.getUint32(offset + 4);
+
+          if (frameSize <= 0 || offset + 10 + frameSize > bytes.length) break;
+          const frameData = bytes.subarray(offset + 10, offset + 10 + frameSize);
+
+          if (frameId === 'TIT2' || frameId === 'TPE1' || frameId === 'TALB') {
+            const text = decodeID3Text(frameData.subarray(1), frameData[0]);
+            if (frameId === 'TIT2' && text) meta.title = text;
+            if (frameId === 'TPE1' && text) meta.artist = text;
+            if (frameId === 'TALB' && text) meta.album = text;
+          } else if (frameId === 'APIC' && !meta.artworkBlob) {
+            const encoding = frameData[0];
+            let pos = 1;
+            let mime = '';
+            while (pos < frameData.length && frameData[pos] !== 0) {
+              mime += String.fromCharCode(frameData[pos]);
+              pos++;
+            }
+            pos += 2;
+            if (encoding === 1 || encoding === 2) {
+              while (pos + 1 < frameData.length && !(frameData[pos] === 0 && frameData[pos + 1] === 0)) pos += 2;
+              pos += 2;
+            } else {
+              while (pos < frameData.length && frameData[pos] !== 0) pos++;
+              pos += 1;
+            }
+            if (pos < frameData.length) {
+              meta.artworkBlob = new Blob([frameData.subarray(pos)], { type: mime || 'image/jpeg' });
+            }
+          }
+          offset += 10 + frameSize;
+        }
+      } catch (e) {
+        // Ignore ID3 parsing errors gracefully
+      }
+      return meta;
+    }
+
+    function probeAudioDuration(file) {
+      return new Promise((resolve) => {
+        try {
+          const tempAudio = new Audio();
+          const url = URL.createObjectURL(file);
+          const cleanup = (dur) => {
+            URL.revokeObjectURL(url);
+            resolve(dur);
+          };
+          tempAudio.onloadedmetadata = () => {
+            const d = isFinite(tempAudio.duration) && tempAudio.duration > 0 ? tempAudio.duration : 180;
+            cleanup(d);
+          };
+          tempAudio.onerror = () => cleanup(180);
+          tempAudio.src = url;
+        } catch (e) {
+          resolve(180);
+        }
+      });
+    }
+
+    musicFileInput.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+
+      showToast(`Importing ${files.length} file${files.length > 1 ? 's' : ''}...`);
+      let addedCount = 0;
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const rawName = file.name.replace(/\.[^/.]+$/, '');
+        let fallbackArtist = 'Unknown Artist';
+        let fallbackTitle = rawName;
+        let fallbackAlbum = 'Imported Music';
+
+        if (rawName.includes(' - ')) {
+          const parts = rawName.split(' - ');
+          fallbackArtist = parts[0].trim() || 'Unknown Artist';
+          fallbackTitle = parts.slice(1).join(' - ').trim() || rawName;
+          fallbackAlbum = `${fallbackArtist} Collection`;
+        }
+
+        const id3 = await parseID3v2Metadata(file);
+        const title = id3.title || fallbackTitle;
+        const artist = id3.artist || fallbackArtist;
+        const album = id3.album || fallbackAlbum;
+        const duration = await probeAudioDuration(file);
+        const pal = IMPORT_PALETTES[(state.tracks.length + i) % IMPORT_PALETTES.length];
+        const fallbackSvg = makeCoverSVGDataUri(album, artist, pal[0], pal[1], pal[2], pal[3]);
+
+        const record = {
+          id: `local-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 7)}`,
+          title,
+          artist,
+          album,
+          genre: 'Imported Audio',
+          duration,
+          isDemo: false,
+          fileBlob: file,
+          artworkBlob: id3.artworkBlob || null,
+          fallbackSvg
+        };
+
+        await saveTrackToDB(record);
+
+        state.tracks.push({
+          ...record,
+          blobUrl: URL.createObjectURL(file),
+          artworkUrl: id3.artworkBlob ? URL.createObjectURL(id3.artworkBlob) : fallbackSvg
+        });
+        addedCount++;
+      }
+
+      state.queue = [...state.tracks];
+      musicFileInput.value = '';
+      showToast(`Added ${addedCount} song${addedCount > 1 ? 's' : ''}`);
+      renderCurrentView();
+    });
+
+    async function hydrateSavedTracksInBackground() {
+      try {
+        const saved = await loadTracksFromDB();
+        if (saved && saved.length > 0) {
+          saved.forEach((rec) => {
+            if (rec && rec.fileBlob) {
+              const pal = IMPORT_PALETTES[0];
+              const fallbackSvg = rec.fallbackSvg || makeCoverSVGDataUri(rec.album, rec.artist, pal[0], pal[1], pal[2], pal[3]);
+              state.tracks.push({
+                ...rec,
+                blobUrl: URL.createObjectURL(rec.fileBlob),
+                artworkUrl: rec.artworkBlob ? URL.createObjectURL(rec.artworkBlob) : fallbackSvg
+              });
+            }
+          });
+          state.queue = [...state.tracks];
+          renderCurrentView();
+        }
+      } catch (e) {
+        // Safe ignore if IndexedDB is unavailable
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       8. HIERARCHICAL VIEW NAVIGATION & DATA GROUPING
+       -------------------------------------------------------------------------- */
+    function currentView() {
+      return state.viewStack[state.viewStack.length - 1];
+    }
+
+    function pushView(viewObj) {
+      state.viewStack.push(viewObj);
+      renderCurrentView();
+    }
+
+    function popView() {
+      if (state.viewStack.length > 1) {
+        soundEngine.playClick();
+        state.viewStack.pop();
+        renderCurrentView();
+      }
+    }
+
+    function getArtists() {
+      const map = new Map();
+      state.tracks.forEach((tr) => {
+        const key = tr.artist || 'Unknown Artist';
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push(tr);
+      });
+      return Array.from(map.entries()).map(([artist, tracks]) => ({ artist, tracks }));
+    }
+
+    function getAlbums() {
+      const map = new Map();
+      state.tracks.forEach((tr) => {
+        const key = tr.album || 'Unknown Album';
+        if (!map.has(key)) {
+          map.set(key, {
+            album: key,
+            artist: tr.artist || 'Unknown Artist',
+            artworkUrl: tr.artworkUrl,
+            tracks: []
+          });
+        }
+        map.get(key).tracks.push(tr);
+      });
+      const list = Array.from(map.values());
+      list.sort((a, b) => state.coverFlowSortAsc
+        ? a.album.localeCompare(b.album)
+        : b.album.localeCompare(a.album)
+      );
+      return list;
+    }
+
+    function getPlaylists() {
+      const imported = state.tracks.filter((t) => !t.isDemo);
+      return [
+        { name: 'All Music', tracks: state.tracks },
+        { name: 'Imported Songs', tracks: imported },
+        { name: 'Built-in Demo Mix', tracks: DEMO_TRACKS }
+      ];
+    }
+
+    /* Picture-Free Full-Width Main Menu Items */
+    function getMainMenuItems() {
+      return [
+        {
+          label: 'Now Playing',
+          hasChevron: true,
+          action: () => pushView({ type: 'now-playing', title: 'Now Playing' })
+        },
+        {
+          label: 'Add Songs from Files',
+          hasChevron: true,
+          action: () => triggerFilePicker()
+        },
+        {
+          label: 'Playlists',
+          hasChevron: true,
+          action: () => pushView({ type: 'playlists', title: 'Playlists', selectedIndex: 0 })
+        },
+        {
+          label: 'Artists',
+          hasChevron: true,
+          action: () => pushView({ type: 'artists', title: 'Artists', selectedIndex: 0 })
+        },
+        {
+          label: 'Albums',
+          hasChevron: true,
+          action: () => {
+            state.coverFlowIndex = 0;
+            pushView({ type: 'coverflow', title: 'Albums' });
+          }
+        },
+        {
+          label: 'Songs',
+          hasChevron: true,
+          action: () => pushView({
+            type: 'song-list',
+            title: 'Songs',
+            tracks: state.tracks,
+            allowAddSongs: true,
+            selectedIndex: 0
+          })
+        },
+        {
+          label: 'Shuffle Songs',
+          hasChevron: false,
+          action: () => {
+            if (state.tracks.length === 0) return;
+            state.shuffle = true;
+            const shuffled = [...state.tracks].sort(() => Math.random() - 0.5);
+            loadAndPlayTrack(shuffled[0], shuffled, true);
+            pushView({ type: 'now-playing', title: 'Now Playing' });
+          }
+        },
+        {
+          label: 'Settings',
+          hasChevron: true,
+          action: () => pushView({ type: 'settings', title: 'Settings', selectedIndex: 0 })
+        }
+      ];
+    }
+
+    function getSettingsItems() {
+      const themeNames = {
+        'sky-blue': 'Sky Blue',
+        'space-gray': 'Space Gray',
+        'silver': 'Silver',
+        'rose-pink': 'Rose Pink'
+      };
+      const screenModeNames = {
+        'auto': 'Auto',
+        'light': 'Light',
+        'dark': 'Dark'
+      };
+      return [
+        {
+          label: 'Add Songs from Files',
+          value: 'Import',
+          hasChevron: true,
+          action: () => triggerFilePicker()
+        },
+        {
+          label: 'Chassis Color',
+          value: themeNames[state.theme] || 'Sky Blue',
+          hasChevron: false,
+          action: () => {
+            const order = ['sky-blue', 'space-gray', 'silver', 'rose-pink'];
+            const next = order[(order.indexOf(state.theme) + 1) % order.length];
+            applyTheme(next);
+            showToast(`Chassis: ${themeNames[next]}`);
+            renderCurrentView();
+          }
+        },
+        {
+          label: 'Screen Theme',
+          value: screenModeNames[state.screenMode] || 'Auto',
+          hasChevron: false,
+          action: () => {
+            const modes = ['auto', 'light', 'dark'];
+            const next = modes[(modes.indexOf(state.screenMode) + 1) % modes.length];
+            applyScreenMode(next);
+            showToast(`Screen: ${screenModeNames[next]}`);
+            renderCurrentView();
+          }
+        },
+        {
+          label: 'Clicker Sound',
+          value: soundEngine.clickEnabled ? 'On' : 'Off',
+          hasChevron: false,
+          action: () => {
+            soundEngine.clickEnabled = !soundEngine.clickEnabled;
+            safeSetPref('ipod_click_sound', String(soundEngine.clickEnabled));
+            if (soundEngine.clickEnabled) soundEngine.playClick();
+            renderCurrentView();
+          }
+        },
+        {
+          label: 'Clear Imported Music',
+          value: `${state.tracks.filter((t) => !t.isDemo).length} files`,
+          hasChevron: false,
+          action: async () => {
+            await clearTracksFromDB();
+            stopAllPlayback();
+            state.tracks = [...DEMO_TRACKS];
+            state.queue = [...DEMO_TRACKS];
+            state.currentTrackIndex = 0;
+            state.currentTime = 0;
+            state.duration = DEMO_TRACKS[0].duration;
+            showToast('Imported music cleared');
+            renderCurrentView();
+          }
+        }
+      ];
+    }
+
+    /* --------------------------------------------------------------------------
+       9. VIEW RENDERERS (MENU LISTS, 3D COVER FLOW, NOW PLAYING)
+       -------------------------------------------------------------------------- */
+    function renderMenuList(items, selectedIndex) {
+      const listEl = document.createElement('div');
+      listEl.className = 'menu-view';
+
+      items.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'menu-item' + (idx === selectedIndex ? ' active' : '');
+        row.dataset.index = String(idx);
+
+        row.innerHTML = `
+          <div class="menu-item-left">
+            <div class="menu-item-title">${escapeHTML(item.label)}</div>
+            ${item.sublabel ? `<div class="menu-item-sub">${escapeHTML(item.sublabel)}</div>` : ''}
+          </div>
+          <div class="menu-item-right">
+            ${item.value ? `<span>${escapeHTML(item.value)}</span>` : ''}
+            ${item.hasChevron ? `<svg class="chevron" viewBox="0 0 8 14"><polyline points="1,1 7,7 1,13"/></svg>` : ''}
+          </div>
+        `;
+
+        row.addEventListener('click', () => {
+          currentView().selectedIndex = idx;
+          soundEngine.playClick();
+          renderCurrentView();
+          if (item.action) item.action();
+        });
+
+        listEl.appendChild(row);
+      });
+
+      screenBodyEl.innerHTML = '';
+      screenBodyEl.appendChild(listEl);
+
+      const activeRow = listEl.querySelector('.menu-item.active');
+      if (activeRow) {
+        activeRow.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    function renderCoverFlowView() {
+      const albums = getAlbums();
+      if (albums.length === 0) return;
+      if (state.coverFlowIndex >= albums.length) state.coverFlowIndex = albums.length - 1;
+      if (state.coverFlowIndex < 0) state.coverFlowIndex = 0;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'coverflow-view';
+
+      wrap.innerHTML = `
+        <div class="cf-topbar">
+          <button class="cf-btn" id="cfBackBtn" type="button" aria-label="Back">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+          <button class="cf-btn" id="cfSortBtn" type="button" aria-label="Sort Albums">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="4" y1="6" x2="14" y2="6"/><line x1="4" y1="12" x2="11" y2="12"/><line x1="4" y1="18" x2="8" y2="18"/>
+              <polyline points="15 15 18 18 21 15"/><line x1="18" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="cf-stage" id="cfStage"></div>
+        <div class="cf-meta">
+          <div class="cf-album-title">${escapeHTML(albums[state.coverFlowIndex].album)}</div>
+          <div class="cf-album-artist">${escapeHTML(albums[state.coverFlowIndex].artist)}</div>
+        </div>
+      `;
+
+      screenBodyEl.innerHTML = '';
+      screenBodyEl.appendChild(wrap);
+
+      const stage = wrap.querySelector('#cfStage');
+      albums.forEach((alb, idx) => {
+        const offset = idx - state.coverFlowIndex;
+        const abs = Math.abs(offset);
+        if (abs > 4) return;
+
+        const card = document.createElement('div');
+        card.className = 'cf-card';
+
+        let transform = '';
+        let zIndex = 10 - abs;
+        if (offset === 0) {
+          transform = 'translateX(0px) translateZ(34px) rotateY(0deg)';
+          zIndex = 20;
+        } else if (offset < 0) {
+          const tx = -74 + offset * 28;
+          transform = `translateX(${tx}px) translateZ(-36px) rotateY(56deg)`;
+        } else {
+          const tx = 74 + offset * 28;
+          transform = `translateX(${tx}px) translateZ(-36px) rotateY(-56deg)`;
+        }
+
+        card.style.transform = transform;
+        card.style.zIndex = String(zIndex);
+
+        const artStyle = `background-image:url('${alb.artworkUrl}');`;
+        card.innerHTML = `
+          <div class="cf-art" style="${artStyle}"></div>
+          <div class="cf-reflection" style="${artStyle}"></div>
+        `;
+
+        card.addEventListener('click', () => {
+          soundEngine.playClick();
+          if (idx === state.coverFlowIndex) {
+            pushView({
+              type: 'song-list',
+              title: alb.album,
+              tracks: alb.tracks,
+              allowAddSongs: false,
+              selectedIndex: 0
+            });
+          } else {
+            state.coverFlowIndex = idx;
+            renderCoverFlowView();
+          }
+        });
+
+        stage.appendChild(card);
+      });
+
+      wrap.querySelector('#cfBackBtn').addEventListener('click', popView);
+      wrap.querySelector('#cfSortBtn').addEventListener('click', () => {
+        soundEngine.playClick();
+        state.coverFlowSortAsc = !state.coverFlowSortAsc;
+        state.coverFlowIndex = 0;
+        renderCoverFlowView();
+      });
+
+      // Touch swipe support on Cover Flow stage
+      let touchStartX = null;
+      stage.addEventListener('touchstart', (e) => {
+        touchStartX = e.touches[0].clientX;
+      }, { passive: true });
+      stage.addEventListener('touchend', (e) => {
+        if (touchStartX === null) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        touchStartX = null;
+        if (Math.abs(dx) > 28) {
+          soundEngine.playClick();
+          if (dx < 0 && state.coverFlowIndex < albums.length - 1) {
+            state.coverFlowIndex++;
+            renderCoverFlowView();
+          } else if (dx > 0 && state.coverFlowIndex > 0) {
+            state.coverFlowIndex--;
+            renderCoverFlowView();
+          }
+        }
+      }, { passive: true });
+    }
+
+    function renderNowPlayingView() {
+      const track = getCurrentTrack();
+      if (!track) return;
+
+      const ratio = state.duration > 0 ? Math.min(1, state.currentTime / state.duration) : 0;
+      const pct = (ratio * 100).toFixed(2);
+      const remaining = Math.max(0, state.duration - state.currentTime);
+
+      const wrap = document.createElement('div');
+      wrap.className = 'now-playing-view';
+      wrap.innerHTML = `
+        <div class="np-topbar">
+          <button class="cf-btn" id="npBackBtn" type="button" aria-label="Back">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+          <div class="np-controls-mini">
+            <button class="np-toggle-btn ${state.repeat !== 'off' ? 'active' : ''}" id="npRepeatBtn" type="button" title="Repeat">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+                <polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+              </svg>
+            </button>
+            <button class="np-toggle-btn ${state.shuffle ? 'active' : ''}" id="npShuffleBtn" type="button" title="Shuffle">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/>
+                <polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/>
+                <line x1="4" y1="4" x2="9" y2="9"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="np-main">
+          <div class="np-art-wrapper">
+            <div class="np-art" style="background-image:url('${track.artworkUrl}');"></div>
+            <div class="np-art-reflection" style="background-image:url('${track.artworkUrl}');"></div>
+          </div>
+
+          <div class="np-info">
+            <div class="np-title">${escapeHTML(track.title)}</div>
+            <div class="np-artist">${escapeHTML(track.artist)}</div>
+            <div class="np-album">${escapeHTML(track.album)}</div>
+            <div class="np-counter">${state.currentTrackIndex + 1} / ${state.queue.length}</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="np-scrubber-row">
+            <span id="npElapsed">${formatTime(state.currentTime)}</span>
+            <div class="scrubber-track" id="scrubberTrack">
+              <div class="scrubber-rail">
+                <div class="scrubber-fill" id="scrubberFill" style="width:${pct}%"></div>
+              </div>
+              <div class="scrubber-knob" id="scrubberKnob" style="left:${pct}%"></div>
+            </div>
+            <span id="npRemaining">-${formatTime(remaining)}</span>
+          </div>
+          <div class="np-dots">
+            <span class="np-dot active"></span>
+            <span class="np-dot"></span>
+            <span class="np-dot"></span>
+          </div>
+        </div>
+      `;
+
+      screenBodyEl.innerHTML = '';
+      screenBodyEl.appendChild(wrap);
+
+      wrap.querySelector('#npBackBtn').addEventListener('click', popView);
+      wrap.querySelector('#npRepeatBtn').addEventListener('click', () => {
+        soundEngine.playClick();
+        const order = ['off', 'all', 'one'];
+        state.repeat = order[(order.indexOf(state.repeat) + 1) % order.length];
+        showToast(`Repeat: ${state.repeat.toUpperCase()}`);
+        renderNowPlayingView();
+      });
+      wrap.querySelector('#npShuffleBtn').addEventListener('click', () => {
+        soundEngine.playClick();
+        state.shuffle = !state.shuffle;
+        showToast(`Shuffle: ${state.shuffle ? 'ON' : 'OFF'}`);
+        renderNowPlayingView();
+      });
+
+      const scrubberTrack = wrap.querySelector('#scrubberTrack');
+      scrubberTrack.addEventListener('click', (e) => {
+        const rect = scrubberTrack.getBoundingClientRect();
+        const r = (e.clientX - rect.left) / rect.width;
+        seekToRatio(r);
+      });
+    }
+
+    function updateNowPlayingScrubber() {
+      if (currentView().type !== 'now-playing') return;
+      const elapsedEl = document.getElementById('npElapsed');
+      const remEl = document.getElementById('npRemaining');
+      const fillEl = document.getElementById('scrubberFill');
+      const knobEl = document.getElementById('scrubberKnob');
+      if (!elapsedEl || !remEl || !fillEl || !knobEl) return;
+
+      const ratio = state.duration > 0 ? Math.min(1, state.currentTime / state.duration) : 0;
+      const pct = `${(ratio * 100).toFixed(2)}%`;
+      elapsedEl.textContent = formatTime(state.currentTime);
+      remEl.textContent = `-${formatTime(Math.max(0, state.duration - state.currentTime))}`;
+      fillEl.style.width = pct;
+      knobEl.style.left = pct;
+    }
+
+    function renderCurrentView() {
+      const view = currentView();
+      statusTitleEl.textContent = view.title || 'iPod';
+
+      if (view.type === 'main-menu') {
+        renderMenuList(getMainMenuItems(), view.selectedIndex);
+      } else if (view.type === 'settings') {
+        renderMenuList(getSettingsItems(), view.selectedIndex);
+      } else if (view.type === 'playlists') {
+        const pls = getPlaylists();
+        const items = pls.map((pl) => ({
+          label: pl.name,
+          value: `${pl.tracks.length}`,
+          hasChevron: true,
+          action: () => pushView({
+            type: 'song-list',
+            title: pl.name,
+            tracks: pl.tracks,
+            allowAddSongs: pl.name === 'Imported Songs',
+            selectedIndex: 0
+          })
+        }));
+        renderMenuList(items, view.selectedIndex);
+      } else if (view.type === 'artists') {
+        const artists = getArtists();
+        const items = artists.map((ar) => ({
+          label: ar.artist,
+          value: `${ar.tracks.length}`,
+          hasChevron: true,
+          action: () => pushView({
+            type: 'song-list',
+            title: ar.artist,
+            tracks: ar.tracks,
+            allowAddSongs: false,
+            selectedIndex: 0
+          })
+        }));
+        renderMenuList(items, view.selectedIndex);
+      } else if (view.type === 'song-list') {
+        const tracks = view.allowAddSongs
+          ? (view.title === 'Imported Songs' ? state.tracks.filter((t) => !t.isDemo) : state.tracks)
+          : (view.tracks || []);
+        const items = [];
+        if (view.allowAddSongs) {
+          items.push({
+            label: '+ Add Songs from Files',
+            value: 'Browse',
+            hasChevron: true,
+            action: () => triggerFilePicker()
+          });
+        }
+        tracks.forEach((tr) => {
+          items.push({
+            label: tr.title,
+            sublabel: `${tr.artist} • ${tr.album}`,
+            value: formatTime(tr.duration),
+            hasChevron: false,
+            action: () => {
+              loadAndPlayTrack(tr, tracks, true);
+              pushView({ type: 'now-playing', title: 'Now Playing' });
+            }
+          });
+        });
+        renderMenuList(items, view.selectedIndex);
+      } else if (view.type === 'coverflow') {
+        renderCoverFlowView();
+      } else if (view.type === 'now-playing') {
+        renderNowPlayingView();
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       10. CLICK WHEEL GESTURE & BUTTON HANDLERS
+       -------------------------------------------------------------------------- */
+    function handleWheelStep(direction) {
+      const view = currentView();
+      if (view.type === 'coverflow') {
+        const albums = getAlbums();
+        const nextIdx = state.coverFlowIndex + direction;
+        if (nextIdx >= 0 && nextIdx < albums.length) {
+          state.coverFlowIndex = nextIdx;
+          soundEngine.playClick();
+          renderCoverFlowView();
+        }
+        return;
+      }
+
+      if (view.type === 'now-playing') {
+        const delta = direction * 5;
+        const newTime = Math.max(0, Math.min(state.duration, state.currentTime + delta));
+        seekToRatio(state.duration > 0 ? newTime / state.duration : 0);
+        soundEngine.playClick();
+        return;
+      }
+
+      // Menu List Navigation
+      let count = 0;
+      if (view.type === 'main-menu') count = getMainMenuItems().length;
+      else if (view.type === 'settings') count = getSettingsItems().length;
+      else if (view.type === 'playlists') count = getPlaylists().length;
+      else if (view.type === 'artists') count = getArtists().length;
+      else if (view.type === 'song-list') {
+        const tracks = view.allowAddSongs
+          ? (view.title === 'Imported Songs' ? state.tracks.filter((t) => !t.isDemo) : state.tracks)
+          : (view.tracks || []);
+        count = tracks.length + (view.allowAddSongs ? 1 : 0);
+      }
+
+      if (count > 0) {
+        const nextIdx = Math.max(0, Math.min(count - 1, view.selectedIndex + direction));
+        if (nextIdx !== view.selectedIndex) {
+          view.selectedIndex = nextIdx;
+          soundEngine.playClick();
+          renderCurrentView();
+        }
+      }
+    }
+
+    function handleCenterSelect() {
+      const view = currentView();
+      soundEngine.playClick();
+
+      if (view.type === 'main-menu') {
+        const item = getMainMenuItems()[view.selectedIndex];
+        if (item && item.action) item.action();
+      } else if (view.type === 'settings') {
+        const item = getSettingsItems()[view.selectedIndex];
+        if (item && item.action) item.action();
+      } else if (view.type === 'playlists') {
+        const pl = getPlaylists()[view.selectedIndex];
+        if (pl) {
+          pushView({
+            type: 'song-list',
+            title: pl.name,
+            tracks: pl.tracks,
+            allowAddSongs: pl.name === 'Imported Songs',
+            selectedIndex: 0
+          });
+        }
+      } else if (view.type === 'artists') {
+        const ar = getArtists()[view.selectedIndex];
+        if (ar) {
+          pushView({
+            type: 'song-list',
+            title: ar.artist,
+            tracks: ar.tracks,
+            allowAddSongs: false,
+            selectedIndex: 0
+          });
+        }
+      } else if (view.type === 'song-list') {
+        const tracks = view.allowAddSongs
+          ? (view.title === 'Imported Songs' ? state.tracks.filter((t) => !t.isDemo) : state.tracks)
+          : (view.tracks || []);
+        if (view.allowAddSongs && view.selectedIndex === 0) {
+          triggerFilePicker();
+          return;
+        }
+        const trackIdx = view.allowAddSongs ? view.selectedIndex - 1 : view.selectedIndex;
+        const tr = tracks[trackIdx];
+        if (tr) {
+          loadAndPlayTrack(tr, tracks, true);
+          pushView({ type: 'now-playing', title: 'Now Playing' });
+        }
+      } else if (view.type === 'coverflow') {
+        const alb = getAlbums()[state.coverFlowIndex];
+        if (alb) {
+          pushView({
+            type: 'song-list',
+            title: alb.album,
+            tracks: alb.tracks,
+            allowAddSongs: false,
+            selectedIndex: 0
+          });
+        }
+      } else if (view.type === 'now-playing') {
+        togglePlayPause();
+      }
+    }
+
+    // Circular Angle Scrubbing on the Click Wheel
+    const clickWheelEl = document.getElementById('clickWheel');
+    let isScrubbingWheel = false;
+    let lastAngleDeg = null;
+    let accumDeg = 0;
+    const STEP_THRESHOLD_DEG = 24;
+
+    function getPointerAngleDeg(clientX, clientY) {
+      const rect = clickWheelEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      return Math.atan2(clientY - cy, clientX - cx) * (180 / Math.PI);
+    }
+
+    function onWheelPointerDown(e) {
+      if (e.target.closest('.wheel-center')) return;
+      const pt = e.touches ? e.touches[0] : e;
+      isScrubbingWheel = true;
+      lastAngleDeg = getPointerAngleDeg(pt.clientX, pt.clientY);
+      accumDeg = 0;
+    }
+
+    function onWheelPointerMove(e) {
+      if (!isScrubbingWheel || lastAngleDeg === null) return;
+      const pt = e.touches ? e.touches[0] : e;
+      const currentAngle = getPointerAngleDeg(pt.clientX, pt.clientY);
+      let delta = currentAngle - lastAngleDeg;
+      if (delta > 180) delta -= 360;
+      if (delta < -180) delta += 360;
+      lastAngleDeg = currentAngle;
+      accumDeg += delta;
+
+      if (Math.abs(accumDeg) >= STEP_THRESHOLD_DEG) {
+        const steps = Math.trunc(accumDeg / STEP_THRESHOLD_DEG);
+        accumDeg -= steps * STEP_THRESHOLD_DEG;
+        handleWheelStep(steps > 0 ? 1 : -1);
+      }
+    }
+
+    function onWheelPointerUp() {
+      isScrubbingWheel = false;
+      lastAngleDeg = null;
+      accumDeg = 0;
+    }
+
+    clickWheelEl.addEventListener('mousedown', onWheelPointerDown);
+    window.addEventListener('mousemove', onWheelPointerMove);
+    window.addEventListener('mouseup', onWheelPointerUp);
+
+    clickWheelEl.addEventListener('touchstart', onWheelPointerDown, { passive: true });
+    window.addEventListener('touchmove', onWheelPointerMove, { passive: true });
+    window.addEventListener('touchend', onWheelPointerUp, { passive: true });
+
+    // Hardware Click Wheel Buttons
+    document.getElementById('btnMenu').addEventListener('click', (e) => {
+      e.stopPropagation();
+      popView();
+    });
+    document.getElementById('btnSelect').addEventListener('click', (e) => {
+      e.stopPropagation();
+      handleCenterSelect();
+    });
+    document.getElementById('btnPlay').addEventListener('click', (e) => {
+      e.stopPropagation();
+      togglePlayPause();
+    });
+    document.getElementById('btnNext').addEventListener('click', (e) => {
+      e.stopPropagation();
+      soundEngine.playClick();
+      nextTrack(false);
+    });
+    document.getElementById('btnPrev').addEventListener('click', (e) => {
+      e.stopPropagation();
+      soundEngine.playClick();
+      prevTrack();
+    });
+
+    // Keyboard Support for Desktop Testing
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        handleWheelStep(1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        handleWheelStep(-1);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        handleCenterSelect();
+      } else if (e.key === 'Escape' || e.key === 'Backspace') {
+        e.preventDefault();
+        popView();
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        togglePlayPause();
+      }
+    });
+
+    /* --------------------------------------------------------------------------
+       11. SYNCHRONOUS BOOTSTRAP (GUARANTEED IMMEDIATE RENDER)
+       -------------------------------------------------------------------------- */
+    function bootApp() {
+      applyTheme(state.theme);
+      applyScreenMode(state.screenMode);
+      updateClock();
+      setInterval(updateClock, 15000);
+      updateStatusPlayIcon();
+      renderCurrentView();
+      // Hydrate any previously imported offline tracks in the background without blocking UI
+      setTimeout(hydrateSavedTracksInBackground, 50);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootApp);
+    } else {
+      bootApp();
+    }
+  </script>
+</body>
+</html>
