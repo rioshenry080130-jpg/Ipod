@@ -1,24 +1,10 @@
 {
   "tracks": [
     {
-      "title": "Money (New Single)",
-      "artist": "The Drums",
-      "album": "Single",
-      "genre": "Indie",
-      "file": "The Drums Money (New Single) [320 kbps].mp3"
-    },
-    {
-      "title": "Origami",
-      "artist": "The Rare Occasions",
-      "album": "Origami",
-      "genre": "Indie Rock",
-      "file": "The Rare Occasions - Origami.mp3"
-    },
-    {
       "title": "PIXELATED KISSES",
       "artist": "Joji",
       "album": "Single",
-      "genre": "R&B",
+      "genre": "Indie",
       "file": "Joji - PIXELATED KISSES.mp3"
     }
   ]
