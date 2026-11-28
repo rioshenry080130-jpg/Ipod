@@ -1,0 +1,2977 @@
+<!DOCTYPE html>
+<html lang="en" style="--menu-accent: #2563eb; --ipod-dynamic-radius: 52px; --ipod-screen-radius: 24px; --ipod-dynamic-pad: 22px; --ipod-dynamic-gap: 20px; --ipod-wheel-size: 232px;"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwNjgwOTAwNzM3MjkyNDc0MDI0OCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzJlN2FiN2ZhM2M5M2IwNThfaW5kZXguaHRtbC0yNjMifSwiZXhwIjoxNzk1ODgxNjg4LCJpYXQiOjE3OTU4NzgwODgsImFsZyI6IlJTMjU2In0.DKknZU0VyJZMGaJOjevVMIeufKFENimSXud4Xh0O01yfM2bmDYZV3UFVnsBSC_AC5nviw5h4nOvzyzOIDEcPmfUV_KyfOgB6rrE44RosXnmwOtsrM8RSnkYe-_t1Q5CaoRrgaHy-SOv5CmqrUngS31QheJ_K1ggfktEtaJdxfPq2lvU6HMmhZ_Ie8-onocWSVxAuO12s3MlA2PALo4WQO_Ycu3Gn7nfZy5Pa9ElFqvVc2bcjNOIj5rBVl-3mqueRjygXej_vw44GWKr2WtL8jJKyF0Huj5eRiKn5XvpDglPa2tWzvOFV4GK8Rt-XNj-D5la8Mzf_8ocGDoiFF29skw","c_2e7ab7fa3c93b058_index.html-263")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="iPod Vinyl">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#09090b">
+  <link id="dynamic-manifest-link" rel="manifest" href="blob:https://0nk3qcil9vlgjmcaabcljgprdssmw6q3werb0ndb4vjvnpf3l8-h1029127910.scf.usercontent.goog/bceb7bf8-e3b7-4b13-8a7f-9f84434fc6fe">
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAQAElEQVR4Aex9CbhdRbXmWucmuUNCCGGMoIgBFAgtiN36VEaf/Yn99GvH9nMCQVAGW0EQRCUCIkLS6Pep+FqeD1/r8yEo8+wAIQxPQUHmQBIQlUEIiUlu7r1J7jn9/1W7zt5n2tPZe599w9lf/bvWqlq1qmpVrbVrn3NyU5H+1bfAy9gCfQd4GS9+f+oifQfo74KXtQX6DvCyXv7+5PsO0N8DL2sLvIwd4GW97v3JexboO4BniH728rTAlHSAmTNn7gS8fmho1qEjIyP/NDy81XuHh2e9r48ibbDVe2l7rgHWYj9gp6noQmV3gOHBwZnvGBoaOWN4eOZlQ0MzH0I+Xq3Ks8D9qrXf1Gp6rUj1CpHaL/oo0gbVK2h7rkG1KvcBz3JtvDXCWo18mWsHpxgGSptK5wCDg1u9FoY8Ffg1sKFSkVtU9VxY8IOqsg/yQaCfymmBQW+NsFb6da4d1xD4DXAq17Zswy6LA4yMjMw6bnh45I5KpfoYjHQBcBjQT3lYoHidh6LLC7i2XGOuNfgRoOeppw4wODg4f3h45oXAC7Va7SIRfav0ry3cAvpWrjXXHLhwaGjoNb2ccE8cAJN+1fDwyPcqlWnLMfmTgFJEA4yjn4qzANf8JNWBFdwL3BPFde33VLgDDA2NnIlJPymix0v/6lvAWECP557g3jBsgbfCHACH/MOHhmY+qKpnYX6F9Yu++mlqWKCi2BvcI9wrRQ25kI04PDxzET4yu0FVFhQ1sX4/U9MC3CPcK9wzecygWWeuDjA4OHsPTOR2dHoK0E99CySxwCnYO0u4h5I0SiqbmwPgm8F3ViqTd2NABwL91LdAGgschD10F/dSmsZx2uTiADjHHYlvBm/EALYF+qlvgW4ssB33EvdUN0o6tc3cAYaHZ52Ic9wlnTrMo/wtb/kH+fznPycXXXSRXHHFFXLzzTcDNzXgpptulJtuuglgfqPceKPDDaB93HDDDWJxPfLr5frrHa7z6OvkuuuCuBb8tXLttY245pprpBFXG/7qq6+WIK666iq5qg2uvPJKCYLzCuIXv7hCLH6B3MfPf/4Lsfg58p/L5Zc7XA7ax2WXXS4WlyG/TH72s2b8DGU/k0svdbhU/vVfL5HzzjtfjjnmGHnjG9+Yx1J21Mk9xb3VUSBlRaYOYAdY+07KsSRqNnfuXDn99NPkvvvuwwa4Qk477TR573v/p7z5zW+Wfffdt44FC/YVwpYtMLTP2zryPihDuDrSBPkFss8+pH2QJxYssGX77LMPZPZBP408ZVxdY251urK9995HiGaeZY3YG3KEld9rr72F2Htvllm6Hc+ycOwFPXvJ6163t8Fee+1V59/whgPk8MPfKSeccKJcfPEP5ZZbfinHH3+CzJkzJ9HapReufcfusfQamltm5gD2EVXM5j/22GPk3nvvQdQ/SebN20kQHTAvNSBNiDTzzbzkdNl+fOVRvC8ZRnFOhJMhrUrdtkRVRVUtg7uqNvAiKmIgmV3bb7+DeRrccMON8pGPfDQzveGKat+xey1cKm5tJg7AlxTYO/djD74tROS5WM4++2wZHh4RfKXeNZyhnK7u+RpU1OrjEmnlbV+oQZWlKZ+GZ7t4gPYO40INxoG7Vw8qIT80NCynnHKKXHDBIhkczP+3itxr3HMYcNepawfgx1R4Sflx1yOJUMAjz5VXXiHvfvc/GUkYQQjD4EaaELGRjjQRxkvXF/tySkgT0bwdl5UjTVhOhDQh3kWa8FhT7+j2OcdAuFrSRCfelafJG/X+4z++Q37wg4tlzpw5aZQlaoM99xPuvUSN2gh37QD4mOpfoHc7ILc0MDAgl1xyiey///71yOpHzngRsFm+Wk3XztfDSNmtjqncvv38+a6zePGFUql0vbWi9tO22Hs/jBKKqu9qlMP4hhcdHATkmr797W/Lm97037w+GHUIjxXShOPj5YyqhJNWVVFVxxpatTNfF8yF8PsVIU2Id6moqkeLoVWDPMukfrGKcAVB2pXZnDoIy4mQJsS7SBMeG5Ltt99+snDh10IkMqs60NuDqRWmdgDv9xq5f8P74Q//L/ngBz9Qj/xSP1ODwlm1MSKzrObJkibi8k4uXg7NMLov6/OgMC7cvXpQiXk2sHDzgxZvXq5PlEDE1dcMzbI29ahEQntbj7tHY4h1e9p2rCOcXtJEfJ46Rd71rv+B4+p7LJPv/RRvL6bqJbUDVKvKf7SSqtMkjfhyZeUZfQjLuTsjGpGWd+0a82A/pAknQZroxLvypDl1Eq4dacLnVX2eJFGvRVUU72SjcyirC5EmXAFpohPvykWOPfbTPpMj1c1eTOUAQ+Ynzfn/sO3II4+QnXfeGdHKRicXhbLM3bo4nZbPrz/XTzAi+2X59ts+kqPUPD1c3+Qd3V2+4447yvvf/wFr0hzvcPwF3JNpukjsAENDQ69S1YVpOkva5gMfSGM8RifC9Uaa6MS78va5oinhakkTllchTYioCECaIG0h3mXrPSbHrLmfKN4OhWMmLCdCmhDvIk14rFdP3fUSEK38u971LpTnnxR7knszaU+JHUC1cho6SdwObRKlefPmyQEHHIDoLwa4C+EiJ2mimX/88Sfk1ltvk9tuu7UBS5bcKoQrX7LkNvC3QcZiyZIl4Je08Es8uSVe/ZIG/jbTZgnqbr99ibTD0qVLhHB1S5feDv52yFosXboUPHE78tvljjuWGiz15DrxrvzOO+8Qwudte8f7+R3Qe4eRpfydd94JmnBlpIlG/q677hDizjvvkpUrn8RauKcCrA/ju6cXOG99bL3jF+Cb+B122AF1uaeKtzcTdZRoI8PDXiMF/UuuN7xhf4m+/Ihz0003yzvfebgcdtih8vGPfwz4RBOOAH+EfOITjTjiiCMkiCOPPFKObMAnwX9SPvlJh6NAHyVHHdUJR6PuaDn6aIdPgf6UfOpTjTjmmE/hW9QgjgHv49hjj8UZ2senP/1pCcNnPvMZcTjuuM/IcccdZ3D88cdJGE444XgJ4sQTT5BGnAj+RPnsZ0+QD3zgffLRj35Ebr311pCl4ZoQTkSFH406Lt9cj8cXcfODfUTRiRxAdeDEKIVZ1c+fv3sg2tio4qKNzaVe/8Mf/tBssIceeiir7vt6Olhg2bLH5NRTvyCXXvofdfvb9Wi3RrZs11137aAt++JKZdoJSbQmcQD+I+ZiXusxg+233x53FVUxwF1EwEjjde+9v5eFCxc2Fva53C2wePEieeCBB0RVDVyHYME7zuZz5xb6q3juUe5V23nEPbYDjIzMOgK6YiuGbFdpcHCGtIss0vS59SWX/LCrfvqN01ug8SmAlWn5NIm6azI4OJ1EUcDXAmavxuovtgPUatWPxtKYoRCjiYiKGIh3NfLXXHOtV97PirbAL395S71LrhVRL+ghkWSvxnIA+yftiv+jVbUYnzL00M79rmGB4BoFaTwPWOs9xUEWmvStds9GdxrLASqVaiHfaUcPt1mCT4PmMsf3895YgGtCuN6DtCvLP4+7Z2M5AIZ7OFB4wgPAiyD8NAExpeWMiYLCR9XvMGgBu0ZcG65Re6A22KQo+p1xOorjAPzz1ofGUZaHDM+VhNNNmnB8P++tBbgWhJj3NBXSRJC3tBR98Y8rc++G9hvpAIODM98WqiGnyuB5MozOqfu+2pgWCFubYF1MdZmKxdm7kQ6gWnM/xM90cPGVKUQJZCaRJgwzZW6qKtOmTZMZMwZlaGhY8FmdzJw504A0y1hHGdWpN78yLgT27n+NGlcMB9DXRynJr94/U9pzZJDPr9csNfNfsw0NDWGjzzIYHh7G5+KDMn36DDjEdAPSg4ODwrqZM60c27BtqrEU2MhFeX99QJlXM964XgUOpqkrVd2vqaiFjXQAvOTs3dKqsAIN9ESaCBSVmJw2bQAbesRs+sHBIUmymSnLNnSG4eEROMlAiWfKNSHKN8Q4ezfSAVRl915MzUWWqLwXY4vq00bzERx3ZuClMP3mUFWjg05AnVH99qI+an1cfS/GBvNF7t1K2MBwRt0J9YNAP8WwAP8hODfrEM74lUp2UZu6qJO6K/n/Y/MYM20nQkcnXB1pQhAEpFfXoLeHO/Yf6gBoRQdA1pvE6OF6Jk104l15r/IKNjyPLTNmzMhtCNTNPthXbp0kVuzO+jzvWxpvAfXvbyydWGmWDXYMUxbqAJOTuk1Y497X2QjT63FUEJV5ROEGzXss7IN9sc+8+0qnn2tCuNZB2pXllzdrxh6e21wW5EMdAF8nzwwKF0njBaYeRRj5W4HYQqEiB9WhL25KokN15sXsi8hccQqFretinwTB8hRqM2sStYdDHaBWG5ie2UgSKlIEDlXcvHaqirOkelx5MvcRZtEj4lOAfRfdb2t/XBPF2oiBeBeWq4H3igvPovZwqAMgxmrhI/Y6DEaQdjTGBkmeOZH1KKlWzKc0IirFX2r6Voyh+L79Hv21wYpgOTrxfouiqVro4lSKHk7y/jh+wrUkTTi+d/n06dPxGf20ng2A3xpzDD0bwBbQcakdwI8mredKV9e7NVB8m5v+hKgztpGBOfsYkE47D+sAvQsIbh3C8rRzK6JdqR2ABmg+SzbywYWndHFg9CWS9KiVaTJt3jtkaL/zZOah18nIW//dgDTLWJdEH2U5BoJ0L9C4HiKqaiDepaoeVc6stA7AD3gsXPRvd8bEobNHduVPHZJ2PX3+0TL8hkUyfefDRaf5H7CRZhnrZuzx6aRqJc1YEnfSoYFdI66NW6f2eYfmPS8urQPQMsHgQZpgOUGaIN0LDAwkO/tP3+1jMrj7UZFDpQxlIwUDAknHEmiaGamqLZFfVY1+VZsbpmS3EjtA+0jSfNbshT1VVQYSOMDA7D1kcP4nRCqDEnlBhrJsEynrCXAsqupxxWbN69GJL3ZU8XsrsQO4SXBhiU68Ky8uV3z0mGS/VbZ9k+jgDrEHSFm2iduAY+GY4sr35XwLlNYB7Nky7CnAc6c/kSIpbrgk/Q3M3jOJuJFN1AYtko4JTTJKfA8LrpNdF/9JkFE3OakprQPYBVVhToioCECakB5eSfuvDG6XeLRJ2yQdU+IBdWxg18VVcxxEkHd0GfPSOoAfQYLRpZXujVG56PF7ro7/Lb6wJ5m8TbIxed10nZV7naKnV1oHiB567yT4H+wl6X1y3Yok4kY2aZukYzKdZHqjAxJOKWnC8eXMS+4AjPj2TIk7LNjKo7DwVKtVzS9V43ZcXfNHqY7+Ja64kWWbuA1qeGGqYUxx5bOUq5m+7XsA16gdn2V/WesquQNETbc3EYaLPDlZjRpcvX5y9QOy6enL63wUQVm2iZJz9RwLx+T43uZcE8KNIki7suzybjWV1gEQWEyU5cK2B+INhbq1QMr2k5ObE7Xc+NSlsnH5DzDoyc7tapNGhrKdhVprko6lVUP6kvZrU2tZu/Q95NuytA5gpx2MHqQJW9Pr++bNyRxAqhMysewiGb//DNn8s74/TwAAEABJREFU/G0tw2cZ6yhD2RaBkILEYwnRlbyKa0KEtYyqD2ubb12JHcBGEYRMWMDSjDatPKp7kCYnN0majbfpmZtl7L7TZHTJ+2TDb483IM0y1iWdCsfAsSRtl528Pf/zYUz46wOKVd7/55Bdf9lqKrEDuIkyehCdeFdebM7F3rx5U7pOJyekun6lTL54lwFpQVkaZRwDx5Kmbb+NSGkdwC6qH/kZ/duhl4u4aVO6p0BWY2b05xiy0pdGj1sTxHs077ReqCppKq0DNNuL3y4SrlxVRFWll1e1WpVNmzaaF76ix8GNx745hqL7Du+Pa6JYGzHA3cullFepHYBPAS60BWIMzpSWZqQhj4Iem3Xjxo1CFD0M9kkU3W9zf3aN7Fr4a8P1aURzu7LwpXYAGolBniBNBGnyZcDGjRN4EqR8H0gxgU04erHPFE0zb8L1IERUBCBNkLYQXKxDVsJUWgcIiybBujLYlMeQ8fHxQpyAm599sc8yzD24Fp1oPB/KMNS2YyitA9gowjEzehCkCRVVJVEqVKuTMjExlutxiEce9sG+SjX5kMGUcKkaRltaB+DZkpHDRZUgbctQ0vtXgAZj8icJY2NjknWEZrSnzvHxMWEf0tBrbxm7FlwIC64bgdUxHw6QJno7ys69l9YB7JCDkV4bIj8jC2HlynSv4UkwLmNjG8zTgBsk7ejYllGfuiYmxs2GSqsrv3YK1QSyplTO9WkcZIkdoPFTBG6GdmicTnk4fkbPjbthwygcAl984YgUd3Q84kxMTAjbUgd1xW1btFy7NWku49Og6HHF7a/EDhB3CuWW4+bl0WX9+vUyOroeTwb7nsBvcFlnsck8LcZwfKIMZdmGdeWeXXB0fAoQrow04fhy5qV1AJ4bGUmc2UgTnXhXXtacY+eG5seXYzgejY6OGocYhVOMgmYZ6yhD2bLOo3Vc7uxvn9g22lvazoN0a6uylJTWAeIZqPwRJt48tiQprgnh5qR4d3N093nWGkrtAIwgnYFYw8dE1hbp60tkgc7rw8jvI5HSAoVL7QCqGjAFaSJQ1CdLYAGuCRE2lKj6sLb51pXWAZojC+I9LBGMKPbsicJ+6qEF3Dq5IbTj7do5iXLlpXUAP/gzehDOcKQJx/fzvgXSW6C0DsDjvYsmYfk73vGO9LPvt+zKAgceeJD5ci5sfWxdV93k2ri0DuBmzScBIWJLSBMeJx/+8Ecs2b8XboH3vOe95hMefz0EvBqId6mqR5UzK7UDND4FcJLEsd9GFL4LkK/JG994gJx00snltO4WPKqjjz5W9t13XzwBuA4E16Q9UFtaS5TaAYLBgzThLEmaIH/kkUfKN77xTdltt93I9pGjBV75ylfK6aefIR/60IdaIr2qH+1VNVCvOY6oO9WldQA/0rePKs31hx9+uFxxxVXy05/+h1x44bdk8eILG7Bo0f+RRiwG7+OCCxZLEOefv0iC+OY3L5AwnHfeBWJxPvLz4ZAO3wQdxHngz5Nzz7X4+tfPk0Z8A7yPc845V4I4++xzpRFfB+/jrLO+LhbnID9Hvva1TjgbdWfLwoUOZ4E+S848sz0WLjxLvvvdi+Tiiy+RQw45zIv88daGa9XdNs2vdWkdwJ8yowfhSkgTjTwCDiKOyF577S2HHnqYvP3tFocddpgQzTzLCMo24lC0Jw5DTpAmSBOkD8UmcDgEdDQOPvgQObgNDjnkYLQ/WA4+OIhD5KCDDjY42Gvj8wcLZQ866CDUHyQHHniwB9JhOBByB8rb3tYJB6GOaKx/61vfJsRb3vI22WOP1zqjbzF5qR2AkaMzcLJseSdgmYtKpIl4PCSxqE4Wir2/Z+P6j18PSTavt2/PO732PYcyru8g7ZVByJd3ZZTDkCP6gRSE2AZU6LgoQwEL1x9aee39elfXPkcLqPDr0LzEqdQOIKLiIjtpwufFXOQNkelNA9pIE66INNGJd+XhOcdNOClVxVzVsYZWDeProjkQfr8ipAnxLhVV9WgxtGqQZ5nUr0BVvaxMRGkdwI8gNvKE8Yg5OJNaOdJEmHxjHaSbIlZjvdWbfVlzv8n7gYYu5u36g5YC5l+mTR8cS2kdIDjIZDSjEWFbqaqJUpYTQ6uquIsk0Yl35e1zX48IaUK8izThsS31rjzrnH2qcE6EiIoApAnSBGlCvIs04bExM+p2oqSJVj65Xqcj/7zkDsAoZSMU7rBGHJ4yCGn1s7HlWyM4NELML2/PozSkXyho6seXt/1G81CP5MYB0iTH4/iPKA8tIGwZacLqR3FTvSuPyqmDcHKkCcubQeBm++Q8wSA18laWZWjJWozFljXyqCppKrkDRFmtfcSxrVhHeBzCkGqQFwmwhg7jJfbFPgjXgDTRiXfl7XOOiXC1pAnLa2DciiJt4VHoJUVOIMs1sQ/CdRKkXVn8PG/J0jqAjWw2mjDCtAIxBkKt5WFtylPHhVVVbFglWY+c8eczdeaPkZo5lvFWWgfA3oC97OYAgUSaAJl7CvZDWrFRxQB3EQnjxVwc/8CAysyZI7LddnPlla98hey++6tl7733lNe/fm854ID/0oD9918gCxa8Dp+1v0Ze9aqdZYcdtpNZs2ZJpeKWSEXQryS8OA7CNSNNhPPsqy4BIgkP8ZYUbN9S2dMCZ92eDqJd5y4S2ujhR+5o3mrz26MFjrCOx0MD0ZZlTidpIsg7OixnG8LJkBZsWJWtt54tu+zyCtlzz93lda/bXXbddRfZccftZc6crWVkZFimT58uqiruUlVTxrptttladtppB9ltt1fJPvvsaRxmV7SfO3drGRioYOy2P/SG5pbm3HweFOaLuycLCjxlLOLw7fTaMrT2+gUFvbhH8uwXQqVMpXUA31rcKIQrIU104l25n2N/1RnShCsgTYhQpwppohMvHa7h4SGzcffY4zUyf/6uJoJzQ3cQj13MJwgdYs895+Nb7j2MY42MjATaK2gCWVOy87CFpAnLSWCeYi5VRZkamjdV0gQ5gjRBestBqR2AkSM/IHYhgiXVj1ZYfRsN2XZoaFBe8Yod5TWv2dXk3LAQyCXNmjXTHKVe+9r5yHcWOh3HkA6YScT8IeE9RSDY9GlXkj5zMUZGSkvsAIKIJPWLAYlwBaRVgxGJNFGXABHGo7qLNG3aAI4125mjCiP04OCMLrQla0qn22WXeThizZedd95Jpk2bBgWcKwHSJNKEYXAjTYDMINH0hFNFmhBhHyqkCctLaa/SOkDSszqjFeEiE2kimocUA1w9wkXzfDnli+rOO88zUbhXq8sj1qtf/Uq8XO+K946tTLTG6DEc/wkVxcezM7RA0NqSNOH6IE04vn2OQZUyldYB0ltL0ZRAZhJpwjC4kSZApkjbb78tjh+vEL7QpmieS5Ntt51rjmDz5u0A/ZwbAdIk0oRhcCNNgERilCZAmkSaMAxupAmQJpEmDCO+HjF0e141WC6lukrsAO0jiY1CxdepqsybtyNeQucJjyClWkUMhk8DvofwyVTBR6f52yk66gfHgCGWMpXYAay9VFVU1TK4q2oEL6iXFJeiDYHMJNKEmI8oedzhWV/VlhmRkt1UVegAPBbNmJH0nYTzItykSBOdeFuOLhvs3Y63kuW8V8o5LEYXIizSs55wMqSJRh4lmCLLQIWe9SlDAQsXvaZNq+Djze2FRx8oKiZ12Qs/laIjTJ8+zbwXcC5OJWmilW+cN6wFEWsTKx9eTxkLtISopdkeakqcSusANpL4EUhVEWm0bkqw4OusoVnml3RD2X54lNhppx2n1OZ3s3ZOwC/PXFn83M7fypMmLCdCmhDvIq1C2xNeYQvvysuWl9YB/AjCKJIciEOwdZx2kGyKWK7vHXbY1nyhBUVTMvHYRrj5tM87z7+9fBybtsqU1YCldYD0BlM0JZCZRFoDEUlRqgEeLBKjFwHSpG233WZKb34zCdz4k4wdd+SnQ2BMUtwJZF2noB7ShFNKmnB8OfNSOwAjkDMbaaKZx8fTOOcyirVGHcp3BtsQrh1pomY+2+eZ337B5HqcmjnfA3bZZSfht8i0BWaIiXDOoPDkw70LngosqJvw9bEPC3RQ2lRqB4i2mgYiuUJcE/AQ75D46808f9LQodvcirfaapb5CFdEJf+LfRC2J1WftiXh96JrS+sANrLbCMLI0grEGgi1loe1ia7bZps55ufLRS9E3v3xpZg/sc7aXnH15T2/tPpL6wB2QsHoQZqwNVndGaAI6uORZ7vtthHV7Puh/l5ClV/k7WC+0+A4wGKepCwaeTV1LBNREQPxrijeE2vI2KahoDRMiR0g/GyJ+A8j+hHd50GxacRve/zIZeXJz5kzW2bP3gp6t8w0d+4c85EuHpx4b3K28+dPGzTWORka1MLKkLY2isOjBytcwnuJHcBZi9GDiMs7ufCc0Y1wUgMDA8J/jOL4LTXnMYhzbZ0fbUy4GtJEJ96VT+28tA7QKRK5iNN9jriEQOb0MPITU3s5o0fPp8C2287BE8DOH3c08iO9s0e2ObooaSqRA6SxUFiEYh3h9JImHN+Yb711cUefDRvGZPXqNfLCC6sMSLOscUT5cfyUq5N2PhUJV0+aiMuLeV8I2lkl2F5KdpXaAfgU8CMUKERs3GHCmhfBWGDhIpZfTxlbx7LO9WJ+3Zm3A2zatFmef/4FWbZsuTz55NPyzDPPy9/+9qIBaZaxjjKUxSRzS3PnbiMjI0PQTxvBOjCTsw9tbsE6Ilk9pD29bAvFeBejbhSWMpXaAdJFDoWhCWQmkSYMgxtpAqSX+CXR9OnTPS777KWX1sgTT6yUF198STZvnuzYAesoQ1m26SjYZQX/9dqcOVs3aKGtCVdImgjng3YkTdRbgHC8y1FUslRaB2DUKAp5fun17LN/k2effR5PLEbDeKvPebMN28ZrkVyK7zvsJz0Q6/GoiNMekskHWFCL0jqAH30YPdScI22ZwjQawqMaibIEyMg0MjIcKZNGgMeZl15anaapacO21GGYjG+zZ89q0qjgCWQmkSYMgxtpAmSbRFsTroo04fiy5qV1AAQXEzU7RxjEFQRVvz6cdwvg5B3P40AeT4C1a9eZI4/rJzQPqeSRiLpCRFJVbbXVVjI8PIy2MKJ3TqdtYEVTRjodoAEq/baWh9JSptI6gLWWtkR6W57dfWiIL4PZ6XOa+ILr6G7zLHW5sTA6d3Z8dWKwvxq4AtUoXiAvU+YqsQPYTxH8SGJ5xBMY19LNdWn45P90EN1HpL//fZ1MTGyMkIpfTV3UGb9FPEn+22b7pIVVQVj7Benu7QxtGAweCbiXMZXYAeKZCwGpIeKoRkWoxvoZM7L/9Gft2rXxBp9AKg+dg4ODCUbQTlQDhaQJV0SacHw589I6AAISLMYIhBhiAghvnXkbvVgfF1bvtGkD6CfbNDo6lq1CaMtDJ53f2Q1dmJSM920Na6J9Jx5VJU2ldYB49vIjjKriSaD1ZqoawQvqRdr/LkZSX5OTk55UySYAABAASURBVEKkVtChIXUSHapTFWc9dzsIRUYgM0mNnQ3Z5tbrolI7gItG7XPEHDwm2tf5kSiqXlUzXYOsN2lwcFnrrlQ04pO2+HaMsnNwHmWiS+0AIsHNSZqQjC8erbJTqZqfSbPWjfjRYeJBO5MmnChpohPvyoN5UD5Y3ns6v9Xqcm4uoiDOQ5MfiaJ4LqqFa4MW2ONOn61jma3fvLkK/dml6dOniWr2C66qQt3ZjVRk8+bNdXXOPrbA2oZlsBSK2vGogV1x9+pBhfAQKmUqrQNgvT2DcTMRHiukifY82xH1WoiG8ZOT/iZwbbrN8/hmOQ+dmzdvCkwVhjK2dUVRvJOb2nlpHcBGaj/yMBplCxuxNm4MboJsFpM/rstGk68lD53j4xvr7wCwBjrz7U0+O3tDdUlTDx0g2iLNkbu1BaOUKyVNxOWt3MTEhCUyvPNflvGvymWlkrqoMyt9Ts/Y2Lgj2+bN9o/Hcw1UfFltq7sshaV2gMangDWZi0oeFxrBglGMNOG354G1JmNj2TsAP17k3xWyY+z+Tl3U2b2mRg0bNmyA/WAVmMLZxdqcZe5pQJqIyzs5KPV+Y4TWjR2XiCu1A6SzEyMO4VqTJtrzY2NjMj6evRPwX11lcWyhDupyo88q37BhTNatGzWR2o/W0sJL6NXZriKsIwSXy0GWLJXWAfyI5EeUPMomJ6tmI+SxLvyvUbt5eWVb6shjbGvW/N18YZfepojreFzEbZ/HHLLQWVoHcJNTVVFVxxpa1edFSBOS+lq/fn3qtmENeXbn3+qfM2d2mFjbOrZhW+poK9Bl4Zo1zb9Xog0Jp5i0Ck1NiKgIQJoQ7yJNeKyQJhxf9rzUDhAeXRiBaF531kzPr1u3XqrVbL8P4MgIVRX+heZddpkn9Z9es6IDKENZtlHlpusg2EUxn3qrV//daHA2hvXA+0/bZt7JRedoiSVxclBa6lRqB1D1N4CqIrpo3Zhg63S3BB2gNSJ2q7Wx/dZbz5b583c1/6sk/zbP7NlbCY84BGmW7bbbq4wMZRtbZ8utWvWS8AjUWatvZxHSKrQ3Ec2LuShLGKbEt9I6gIsgYTliDT7FsFGLNBEm374OrRCxVq9eU8gyccPzUx2e7bnhCdIsY10Rg+A/sPFtYeffyFub+mXd80XMK00fpXWANJOxbRSZJo5Y/CsMo6Mb0HbLTnzaPf/8ixlNUgN6SBOuiDQhZi2kpFeEAyhiY+9GbiNQuwjFMheVSBOOj5uzDWHl+VEo//1t72ZbTM/8axP86Bcf4ODpyT65xLQBbZGUZ7s4oN5eIXwPhzqA6mT2vxNIaAeeIwnXjDRheTXRxfKKIm3hUeglRU4g65DoAPx8vEP1lC9eh8/9s/5TK7Q94YyjqlgDdWwDzcKiEbWHQx2gWq2MFj1g15+NUGHRhRErrD55HY9Azz33NzeELS7/85+fkbVr1yHyJ7eNfRqna4eV6pkto/ZwqAMMDNRe6tXIEUjQtR9JREgTkuiiHsI1Ik104vl3ePg+4Oq3lJwvvn/5yzP16dAGRL2ggQjamTThBEgTnXhXHsyD8sHy/Gns4dVhvYQ6ABo+D/QkMeIwcjAnSBOkCdIEaYI0YZ8cHLKLVijFMZcyFuE8fx3KczJzatkSwL8q8ac//UX4wz9nH2sL2sjaA3dM1fEwmFg4Ob+eMqyDOJJfDwYpiodI0em5sA5DHWB0dJSNs/+hTNiIWuoYPQhXQZroxLtykWCEI02Id5EmPBayakCe7wJ//euzJLcI8A/vRh/tFHMlkJlEmjAMbqQJkFMnTXh7uOOIQx2ArRAxljPvBVw0ySdHTEMg66SbDsAnQS/mnWWfTz/9V/PXqN08MWvvHQBUyPydfBZ5lvNJoivO3o10AETJR5J02lk2j5pgRCJNuH5IE514V94+37x5UvjSyKdBe4nyl/J9ZsWKp7x/+khbEIInndQvrG9ivt64LcE+CFcZpF1ZMTnmFrl3Ix0AEeD+Yobb2Au8F5GKZQhTOI+2520dYhlk3dnUlmHcpox1RCfe6XX1QZ6fCj311F9kKr4U8z/f4J9ZX7dufd0O/hytrSwP68BklmZ5NG9WBYZiG9IEaQKtwVKPBXlbjuKCE/r9Y1SXMRxA74lSUq56RhzCjYo00Z5HlAiNgOvWrZOnnvrzlHICbv7HH18hq80P3jh3Qrx5klZDc+7iXaQJj21b7+r8XH1SSBOuiDQhompzKfiq1fR3UV1GOsDExOgdUUryqbcRBF5sIlgvc/5wbPnyJ83/8JLPXLPT+swzz8mjjz4hq1atztRu1WrzeiC215rLOvPZzTC+pjh7N9IB0B3/zt9vkBeebOBg9FBEETHAXURaeen6UmggkJlEmjCM+Uczy5f/ybwX2JLy3flpzyOPPCHpftnKuRJuXqQJy6uqqKplcCdJgDSJNGEY3EgTIHuVbkXH3LvIOqc4DsDWN/FWJBBcIiIYIxBho44bm3tSJOdxEDbvGk5fKz8+PiaPP75cli1bIXw/cH1E5jkLrF8/Kg8++Jg89NAy2bCBP+jjHGgbduzm0Z539sout/34+jiGnuDGOL3GcoBqtXJNHGVZytjo4UccEdKEFHAF+yFN2G5rNTVPgUcffdz8R3e2tHd3flL1xz8+XP+oM+lIaGfCtSOt6s9XVUVVXbWhVX1ehDQhpbri7tlYDjAxsW4Z/PrOImfoIgj6jXgSMNp1A/SAIOn6qzXQnfXyBfORR5aZyMuXziJtw774Eecf/vCg3H//Q12e99PN39kLrTEc307kXV0wh1CBqXan3bPRXcZyAKpRrfw7814gGHBIE24cpAmfV1FVx3q0z4uQJqTri87CL8sefPBRHD8eM//laddKIxTwG9377ntIuPn5ZR03GZtwyoR487O04OJcCZAmkSYM0+UtqIc0IWL7Jq0eLYVemmCvxnaADRvW/xtmwQMmsvzTxAR/ic3IgpjSEJWjeLZpBFrUnyKkCW5egjRBmiBNkCZIE6QJ0gRpu/lq5oumv/71OeHGvPfe+3Ec+VPKF9H2duXThp9C3X33vfK7391vjmCbNm3y5oTRNNjHnztqPBkI4P2mkbd9cQ6E5SCBicXn2/fF9kEU/LsqvAaZveqmFJrHdgBo4eb/v8gLSWvWNP4QlVGFcJ2TVlXHiqoauALVRl5ERQwk12vVqjV4UX5SfvvbPwD3yWOPLRc6B3+GvDnwx2g7DYIy/O+Q+MvNhx9eJnfeeS9wj/los/Vbac7JaSJNxOWdXHY5TA5lHIMKaUJEZe1a+w/wpZiLe5R7NVZvSRxAqtXN34ulNQOhp59+uh69gtHEp/1o5Zf5EanXZdVqFV+ercbT4Gl54IFH5I47fie33XaX3H77f8Ix/iD33HO//P73DxiQZnRfsuRu+c1v7pClS//TPE1WrvwTzvcvwe7VNrYo9/yD9n/uOf9n2BlsjVAVtdrkd0MFmioTOcDExMQKmP2iJh25sI899hj0KuASacLxyXJGI8K1Ik2051VYR4ioiIF4VxTvibXJeBTgR5b8koq/z+d5niDNJ8e6daNCGdvU9sMxEGLGoEKaEO8iTXhsS70rT5ZrQJw04YpIE514V+7nK1eu9JlcqdpF4+PjiTpL5AAce61WPR95Pn9EB4pdevHFF+SRRx4Ca8+vtfrZtNYmGgbL4KJo4uTRDPIsczKkiTDe1fk5WpixOL1gTMqOx6BxTvf1NfKuPDrHSNHUyZlB4paMD5s3lJtx2n5wp3bPxiBRxzJn9xUrHpfVqxuPs5TKAdWa3ZuJVCd2AHjY07Va7axEvaQU/vWvf4WWjDYESJMUUU4NxZuqNvECXuoXqlv4emUDoeAIZCaRJgyDG2kCZO4p2A9pNXPgXERUBCBNkCZIE+JdpAmPjZFZvb5gFO9LhlF3331XWHVmddyT3JtJFSZ2AHYwPr7hbHg4wzPZ3HDttdfI888/h+jiRyRMtGs+GKFIE1noTacDvSOo+m3JZztf6oZWrJOvF4xJrMsLq1a9gPeeX5t+8rxxL3JPpukjlQOwo0ql9kXmnZFNzU9+8v9CFDFKuWrSRFzeyTXmjJqEKyVNxOUF0dlCvItjIjy2pd6Vp8nD9LKOcHpJE45vzDlHwpWSJuLyTk4C87vmmiuliKubvZjaAfBhK39rsTjvCd5yy83yq1/9st6Ni1a2IBjREEZx/vTr4/KIjRB17RBN8IRhmdNNmojHQxJDc7JQjDGxzOknTbh+SBPpeL8fpz95jt4xTL9dOh6tGuZ999134OPbpSjLPS329mKqjlI7AHsbGxs9FXnus7zwwkXy8MNxT1yMcgRGZhJpwjC4kSZABhKjHeGKSBPhfFAPaaLeAkQYj+oMEsdIOFWqKqrqWEOrdubrgqkIX68IaUJk+fLH5Uc/+hcp4Lrd24Opu+rKAdhrtTpwNPJVQG6Jn6mfffZCfKn0KKJzFlEvCx2IeQjbfuTMQmfxOjCLlDZFyzbzX7lyuXzve982313ktiGs4hex9z5lyfT3rh1gYmLtE5WKfCz9EOK1XLt2rZx22in4Qon/PsdGGtuSNGG59HfqIJwG0kQn3pXbnEGWsJwIaUK8izThsS31rtzmYf2yjrCSIqQJSX3ZcVGHCmlCREUA0gRpgjQh3hWkf//7e2Tx4m/K+pz+vwWvS5Nhz32ce88wXdy6dgD2PTo6ehOCwSdJ54mNGzfKeeedIz/4wffF/X1LxCF0ycgJCmdZ3FPy1EEFFukju0gNKvz2GFEMHlKBcaNBx3cHN06II7l+QJqUlnft0uQTE+Pys5/9RP75n78jmzZtNOPI88a9xj2XRR+ZOAAHMj4++iMR/awUcF199ZVy1FFHwOg/lVWr8jh9MfrZiaiqqKplcFfVCF5QLykuRRsCmUmkCcPgRpoAmUPCtALjVkOzTERFANIEaYL0mjWr5frrr5HTT/8CPqi4RYq59LN2r2XTW2YOwOGMja3/rhTkBPyB1Y9//G9yxBEflS996VT58Y9/JEuW3CoPPvggXsKeAB4HmLfHihVPCLF8+XLILTe0z9u6FSuWo+4JA9IWT3iyy5F3Bs/CK1eukJU4E1uQJpZ7ZaSDsOVPPrlCCNtmuaEtvwLtVtR5llmsRBnh6kgTln/qKdI+yBNPPmnLnnrqSSEa+ZUoa8aTeAd7TH7727vkyisvl0WLviGnnvo5ueqqX+DIs06KufSzdo9l11umDsBhcYB8RJEuCtz0l112Kc6f58sZZ3xRTjrpf8vJJ38OcPnn5AtfcPg8aB+nnPJ5sTgJ+UlYVIeTDf3FL54sjfgC+C/gfaQRp59+CiJhEKcans4ZBMcXxJe//EWxOA25j6985XQJ4qtfPV0svoTcx5lnfkkszkB+hixc6PBl0BZf+9qXxcdXQH9FzjqrEWef/VVpxJngz5RzzvGxaNG5cvHF3zdRf9ky/larqBXGAbEmn+TeyrrHzB2AA+QjCi8ph4N+EeinvgXamzhVAAACN0lEQVS6scAq7iXuqW6UdGqbiwOwM76k4GOqt4C+Heinl4kFMp7mUuyhf+BeylhvXV1uDsAe+DHV2NjowaBz/8YYffTTlmWBxdg7B3EP5TmtXB3ADRwTOVW19i68G8T9Otc17ecvMwtwj3CvcM8UMfVCHIAT4e81cI7bF58zLwSf+78nQB/9NLUsUOXe4B7hXilq6IU5gJsQf7Zaq03uJlK7yJX185e7BWoXcU9wbxRticIdgBPkP1wYG9twAiY9H/y3gNj/iBmy/bRlWIBr/q1qdfPu3AvcE72YVoYOkHz4mPRKnPVOBrZX1ePxVCj0j28lH3G/RfcWqN3JteaaAydPmH9n3r3WtBp66gCBQePYt/77iARvq1Yrr0M5/7HNrcj7acuwAP+48he5tlzjDRvWfx/T4hMAWW9TWRygboWJiXXLEBkWAYcBI9Wq/He8HH0FApfjE4KHkff4/yzDCPqpkwUmvDXCWtW+zLXjGgJvBxZxbTs17FV56RygyRBjExOjv8TL0bkw4IfwCcEC5EP4ZnAesH+tpofhI7N3i1TeJ6Lv76NIG1TfR9tzDSoV2Q+Yx7Xx1ghrteEbXDsRifwT5ZDpWSq7A7Q1DL4ZfA64f3x8/a04O103NrbuyrGx9Vf0UaQNxq6k7bkGWIs/As+1XaySF05JByidTfsDmrIW6DvAlF26/sCzsEDfAbKwYl/HlLVA3wGm7NL1B56FBfoOkIUV+zqmrAX6DjBll64cA5/qo/j/AAAA///m7vI6AAAABklEQVQDAFY6/pwCfkgKAAAAAElFTkSuQmCC">
+  <title>iPod Vinyl Player — Self-Contained Web App</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Self-contained utility classes (no external CSS frameworks needed) */
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-end { justify-content: flex-end; }
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .fixed { position: fixed; }
+    .sticky { position: sticky; }
+    .inset-0 { inset: 0; }
+    .top-0 { top: 0; }
+    .top-3 { top: 0.75rem; }
+    .top-16 { top: 4rem; }
+    .bottom-3 { bottom: 0.75rem; }
+    .left-3 { left: 0.75rem; }
+    .right-3 { right: 0.75rem; }
+    .left-1\/2 { left: 50%; }
+    .top-1\/2 { top: 50%; }
+    .-translate-x-1\/2 { transform: translateX(-50%); }
+    .-translate-y-1\/2 { transform: translateY(-50%); }
+    .z-10 { z-index: 10; }
+    .z-20 { z-index: 20; }
+    .z-40 { z-index: 40; }
+    .z-50 { z-index: 50; }
+    .w-full { width: 100%; }
+    .w-auto { width: auto; }
+    .w-0 { width: 0; }
+    .w-1\.5 { width: 0.375rem; }
+    .w-2 { width: 0.5rem; }
+    .w-5 { width: 1.25rem; }
+    .w-9 { width: 2.25rem; }
+    .w-11 { width: 2.75rem; }
+    .w-14 { width: 3.5rem; }
+    .w-20 { width: 5rem; }
+    .w-52 { width: 13rem; }
+    .w-\[2px\] { width: 2px; }
+    .w-\[46px\] { width: 46px; }
+    .w-\[108px\] { width: 108px; }
+    .w-\[120px\] { width: 120px; }
+    .w-\[132px\] { width: 132px; }
+    .max-w-\[360px\] { max-width: 360px; }
+    .max-w-md { max-width: 28rem; }
+    .max-w-5xl { max-width: 64rem; }
+    .min-w-0 { min-width: 0; }
+    .min-h-0 { min-height: 0; }
+    .min-h-screen { min-height: 100vh; }
+    .h-full { height: 100%; }
+    .h-1\.5 { height: 0.375rem; }
+    .h-2 { height: 0.5rem; }
+    .h-2\.5 { height: 0.625rem; }
+    .h-7 { height: 1.75rem; }
+    .h-9 { height: 2.25rem; }
+    .h-11 { height: 2.75rem; }
+    .h-14 { height: 3.5rem; }
+    .h-20 { height: 5rem; }
+    .h-52 { height: 13rem; }
+    .h-\[46px\] { height: 46px; }
+    .h-\[108px\] { height: 108px; }
+    .h-\[120px\] { height: 120px; }
+    .h-\[132px\] { height: 132px; }
+    .h-\[270px\] { height: 270px; }
+    .m-auto { margin: auto; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .p-3 { padding: 0.75rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .p-\[1px\] { padding: 1px; }
+    .p-2\.5 { padding: 0.625rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pt-3 { padding-top: 0.75rem; }
+    .pr-2 { padding-right: 0.5rem; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-5 { gap: 1.25rem; }
+    .gap-8 { gap: 2rem; }
+    .space-y-1 > * + * { margin-top: 0.25rem; }
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .space-y-4 > * + * { margin-top: 1rem; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-y-auto { overflow-y: auto; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .block { display: block; }
+    .object-cover { object-fit: cover; }
+    .object-center { object-position: center; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .leading-relaxed { line-height: 1.625; }
+    .text-\[10px\] { font-size: 10px; line-height: 1.4; }
+    .text-\[11px\] { font-size: 11px; line-height: 1.4; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .text-white { color: #ffffff; }
+    .text-current { color: currentColor; }
+    .text-zinc-100 { color: #f4f4f5; }
+    .text-zinc-200 { color: #e4e4e7; }
+    .text-zinc-300 { color: #d4d4d8; }
+    .text-zinc-400 { color: #a1a1aa; }
+    .text-zinc-900 { color: #18181b; }
+    .text-blue-200 { color: #bfdbfe; }
+    .text-blue-400 { color: #60a5fa; }
+    .text-amber-300 { color: #fcd34d; }
+    .bg-zinc-950 { background-color: #09090b; }
+    .bg-zinc-950\/70 { background-color: rgba(9, 9, 11, 0.7); }
+    .bg-zinc-900 { background-color: #18181b; }
+    .bg-zinc-900\/80 { background-color: rgba(24, 24, 27, 0.8); }
+    .bg-zinc-900\/95 { background-color: rgba(24, 24, 27, 0.95); }
+    .bg-zinc-800 { background-color: #27272a; }
+    .bg-zinc-800\/70 { background-color: rgba(39, 39, 42, 0.7); }
+    .bg-blue-600 { background-color: #2563eb; }
+    .bg-blue-500\/10 { background-color: rgba(59, 130, 246, 0.1); }
+    .bg-black\/75 { background-color: rgba(0, 0, 0, 0.75); }
+    .bg-white\/10 { background-color: rgba(255, 255, 255, 0.1); }
+    .bg-emerald-400 { background-color: #34d399; }
+    .bg-amber-400 { background-color: #fbbf24; }
+    .bg-rose-500 { background-color: #f43f5e; }
+    .bg-gradient-to-b { background-image: linear-gradient(to bottom, var(--tw-gradient-from, transparent), var(--tw-gradient-to, transparent)); }
+    .bg-gradient-to-br { background-image: linear-gradient(to bottom right, var(--tw-gradient-from, transparent), var(--tw-gradient-via, var(--tw-gradient-to, transparent)), var(--tw-gradient-to, transparent)); }
+    .from-zinc-800 { --tw-gradient-from: #27272a; }
+    .via-zinc-900 { --tw-gradient-via: #18181b; }
+    .to-zinc-900 { --tw-gradient-to: #18181b; }
+    .to-black { --tw-gradient-to: #000000; }
+    .from-blue-500 { --tw-gradient-from: #3b82f6; }
+    .to-indigo-600 { --tw-gradient-to: #4f46e5; }
+    .border { border-width: 1px; border-style: solid; }
+    .border-2 { border-width: 2px; border-style: solid; }
+    .border-b { border-bottom-width: 1px; border-bottom-style: solid; }
+    .border-t { border-top-width: 1px; border-top-style: solid; }
+    .border-white\/5 { border-color: rgba(255, 255, 255, 0.05); }
+    .border-white\/10 { border-color: rgba(255, 255, 255, 0.1); }
+    .border-white\/15 { border-color: rgba(255, 255, 255, 0.15); }
+    .border-white\/80 { border-color: rgba(255, 255, 255, 0.8); }
+    .border-black\/10 { border-color: rgba(0, 0, 0, 0.1); }
+    .border-black\/15 { border-color: rgba(0, 0, 0, 0.15); }
+    .border-zinc-900 { border-color: #18181b; }
+    .border-zinc-800 { border-color: #27272a; }
+    .border-zinc-300\/80 { border-color: rgba(212, 212, 216, 0.8); }
+    .border-blue-400\/25 { border-color: rgba(96, 165, 250, 0.25); }
+    .rounded-\[1\.5px\] { border-radius: 1.5px; }
+    .rounded-\[3px\] { border-radius: 3px; }
+    .rounded-r-\[1px\] { border-top-right-radius: 1px; border-bottom-right-radius: 1px; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-3xl { border-radius: 1.5rem; }
+    .rounded-\[42px\] { border-radius: 42px; }
+    .rounded-full { border-radius: 9999px; }
+    .shadow { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.35); }
+    .shadow-xl { box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4); }
+    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6); }
+    .shadow-inner { box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5); }
+    .backdrop-blur-sm { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+    .backdrop-blur-md { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .opacity-0 { opacity: 0; }
+    .opacity-85 { opacity: 0.85; }
+    .opacity-90 { opacity: 0.9; }
+    .opacity-100 { opacity: 1; }
+    .pointer-events-none { pointer-events: none; }
+    .cursor-pointer { cursor: pointer; }
+    .cursor-grab { cursor: grab; }
+    .touch-none { touch-action: none; }
+    .transition { transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1); }
+    .transition-all { transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1); }
+    .transition-colors { transition: background-color 150ms ease, color 150ms ease; }
+    .duration-150 { transition-duration: 150ms; }
+    .duration-200 { transition-duration: 200ms; }
+    .duration-300 { transition-duration: 300ms; }
+    .divide-y > * + * { border-top: 1px solid rgba(255, 255, 255, 0.05); }
+
+    button {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.1rem 0.35rem;
+      border-radius: 0.35rem;
+    }
+
+    .hover\:bg-zinc-700:hover { background-color: #3f3f46; }
+    .hover\:bg-blue-500:hover { background-color: #3b82f6; }
+    .hover\:bg-white\/10:hover { background-color: rgba(255, 255, 255, 0.1); }
+    .hover\:bg-black\/5:hover { background-color: rgba(0, 0, 0, 0.05); }
+    .hover\:opacity-100:hover { opacity: 1; }
+    .active\:scale-95:active { transform: scale(0.95); }
+    .active\:cursor-grabbing:active { cursor: grabbing; }
+
+    @media (min-width: 1024px) {
+      .lg\:flex-row { flex-direction: row; }
+      .lg\:items-start { align-items: flex-start; }
+      .lg\:w-auto { width: auto; }
+    }
+
+    @keyframes vinylSpin {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .vinyl-disc {
+      animation: vinylSpin 4.6s linear infinite;
+      animation-play-state: paused;
+      will-change: transform;
+      position: relative;
+      border-radius: 9999px;
+      background-color: #09090b;
+      border: 1px solid rgba(161, 161, 170, 0.45);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .vinyl-disc.is-spinning {
+      animation-play-state: running;
+    }
+
+    /* Turntable Platter & Tonearm Assembly */
+    .turntable-platter {
+      position: relative;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 30%, #3f3f46 0%, #18181b 70%, #09090b 100%);
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.14), inset 0 -4px 10px rgba(0, 0, 0, 0.7), 0 8px 20px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tonearm-pivot {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background: linear-gradient(145deg, #e4e4e7, #71717a);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    .tonearm-bar {
+      position: absolute;
+      top: 13px;
+      right: 13px;
+      width: 44px;
+      height: 3px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #a1a1aa, #f4f4f5);
+      transform-origin: right center;
+      transform: rotate(34deg);
+      transition: transform 0.35s ease;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
+      z-index: 24;
+      pointer-events: none;
+    }
+
+    .tonearm-bar.is-playing {
+      transform: rotate(48deg);
+    }
+
+    .vinyl-grooves {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: repeating-radial-gradient(
+        circle at center,
+        rgba(255, 255, 255, 0.04) 0px,
+        rgba(255, 255, 255, 0.04) 1.5px,
+        rgba(0, 0, 0, 0.35) 1.5px,
+        rgba(0, 0, 0, 0.35) 3.5px
+      );
+      pointer-events: none;
+    }
+
+    .vinyl-sheen {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: conic-gradient(
+        from 30deg,
+        transparent 0deg,
+        rgba(255, 255, 255, 0.16) 55deg,
+        transparent 115deg,
+        rgba(255, 255, 255, 0.08) 210deg,
+        transparent 360deg
+      );
+      pointer-events: none;
+    }
+
+    /* Vinyl Finishes */
+    .vinyl-disc[data-vinyl-style="colored"] {
+      background-color: var(--menu-accent, #2563eb);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .vinyl-disc[data-vinyl-style="neon"] {
+      background-color: #09090b;
+      border: 2px solid #22d3ee;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.45);
+    }
+
+    .vinyl-disc[data-vinyl-style="cream"] {
+      background-color: #f5efe0;
+      border-color: rgba(120, 113, 108, 0.45);
+    }
+
+    .vinyl-disc[data-vinyl-style="cream"] .vinyl-grooves {
+      background: repeating-radial-gradient(
+        circle at center,
+        rgba(28, 25, 23, 0.08) 0px,
+        rgba(28, 25, 23, 0.08) 1.5px,
+        rgba(231, 229, 228, 0.35) 1.5px,
+        rgba(231, 229, 228, 0.35) 3.5px
+      );
+    }
+
+    .vinyl-disc[data-vinyl-style="ruby"] {
+      background-color: #9f1239;
+      border-color: rgba(251, 113, 133, 0.45);
+    }
+
+    .vinyl-disc[data-vinyl-style="cobalt"] {
+      background-color: #1d4ed8;
+      border-color: rgba(147, 197, 253, 0.45);
+    }
+
+    .vinyl-disc[data-vinyl-style="frosted"] {
+      background-color: rgba(228, 228, 231, 0.24);
+      backdrop-filter: blur(4px);
+      border-color: rgba(255, 255, 255, 0.55);
+    }
+
+    .vinyl-disc[data-vinyl-style="gold"] {
+      background: radial-gradient(circle at 30% 30%, #fde68a, #d97706 65%, #78350f 100%);
+      border-color: rgba(254, 243, 199, 0.7);
+    }
+
+    /* Vinyl Artwork Showcase Modes */
+    img[data-vinyl-art="full-label"] {
+      transform: scale(1.14);
+      filter: contrast(1.06) saturate(1.12);
+    }
+
+    img[data-vinyl-art="vinyl-tint"] {
+      filter: saturate(1.35) brightness(0.95);
+    }
+
+    img[data-vinyl-art="classic-crest"] {
+      border: 2px solid #fbbf24 !important;
+      box-shadow: 0 0 0 2px rgba(24, 24, 27, 0.9);
+    }
+
+    /* Hardware Themes */
+    .ipod-shell[data-theme="silver"] {
+      background: linear-gradient(155deg, #f4f4f5 0%, #d4d4d8 52%, #a1a1aa 100%) !important;
+      color: #18181b !important;
+    }
+
+    .ipod-shell[data-theme="black"] {
+      background: linear-gradient(155deg, #323236 0%, #18181b 55%, #09090b 100%) !important;
+      color: #f4f4f5 !important;
+    }
+
+    .ipod-shell[data-theme="blue"] {
+      background: linear-gradient(155deg, #93c5fd 0%, #3b82f6 55%, #1d4ed8 100%) !important;
+      color: #0f172a !important;
+    }
+
+    .ipod-shell[data-theme="green"] {
+      background: linear-gradient(155deg, #86efac 0%, #22c55e 55%, #15803d 100%) !important;
+      color: #052e16 !important;
+    }
+
+    .ipod-shell[data-theme="pink"] {
+      background: linear-gradient(155deg, #fbcfe8 0%, #f472b6 55%, #be185d 100%) !important;
+      color: #270918 !important;
+    }
+
+    .ipod-shell[data-theme="product-red"] {
+      background: linear-gradient(155deg, #ef4444 0%, #b91c1c 58%, #7f1d1d 100%) !important;
+      color: #ffffff !important;
+    }
+
+    /* Clean Click Wheel Styling per Theme */
+    .wheel-surface {
+      background: radial-gradient(circle at 50% 35%, #ffffff 0%, #e4e4e7 80%, #d4d4d8 100%);
+      color: #27272a;
+      border: 1px solid rgba(24, 24, 27, 0.08);
+      box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.95), inset 0 -3px 7px rgba(0, 0, 0, 0.12), 0 8px 18px rgba(0, 0, 0, 0.22);
+    }
+
+    .ipod-shell[data-theme="black"] .wheel-surface {
+      background: radial-gradient(circle at 50% 35%, #323238 0%, #1e1e24 80%, #141418 100%);
+      color: #e4e4e7;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.1), inset 0 -3px 7px rgba(0, 0, 0, 0.6), 0 8px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .ipod-shell[data-theme="product-red"] .wheel-surface {
+      background: radial-gradient(circle at 50% 35%, #fff5f5 0%, #fee2e2 82%, #fecaca 100%);
+      color: #7f1d1d;
+      border: 1px solid rgba(127, 29, 29, 0.14);
+    }
+
+    .ipod-shell[data-theme="pink"] .wheel-surface {
+      background: radial-gradient(circle at 50% 35%, #fdf2f8 0%, #fce7f3 82%, #fbcfe8 100%);
+      color: #831843;
+      border: 1px solid rgba(131, 24, 67, 0.14);
+    }
+
+    .ipod-shell[data-theme="blue"] .wheel-surface {
+      background: radial-gradient(circle at 50% 35%, #eff6ff 0%, #dbeafe 82%, #bfdbfe 100%);
+      color: #1e3a8a;
+      border: 1px solid rgba(30, 58, 138, 0.14);
+    }
+
+    .ipod-shell[data-theme="green"] .wheel-surface {
+      background: radial-gradient(circle at 50% 35%, #f0fdf4 0%, #dcfce7 82%, #bbf7d0 100%);
+      color: #14532d;
+      border: 1px solid rgba(20, 83, 45, 0.14);
+    }
+
+    .wheel-center-btn {
+      background: linear-gradient(145deg, #f4f4f5, #d4d4d8);
+      color: #27272a;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.95);
+    }
+
+    .ipod-shell[data-theme="black"] .wheel-center-btn {
+      background: linear-gradient(145deg, #3f3f46, #1f1f23);
+      color: #f4f4f5;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.14);
+    }
+
+    /* Full-screen iPod mode on iPhone/mobile & Home Screen standalone */
+    @media (max-width: 768px) {
+      #web-portal-header,
+      #web-companion-card {
+        display: none !important;
+      }
+
+      body {
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      main {
+        padding: max(0.5rem, env(safe-area-inset-top)) 0.5rem max(0.5rem, env(safe-area-inset-bottom)) !important;
+        height: 100dvh;
+        min-height: 100dvh;
+        justify-content: center !important;
+        align-items: center !important;
+      }
+
+      #ipod-shell-wrapper {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #ipod-shell {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        border-radius: var(--ipod-dynamic-radius, 38px) !important;
+        padding: var(--ipod-dynamic-pad, 18px) !important;
+        gap: var(--ipod-dynamic-gap, 16px) !important;
+        justify-content: space-between !important;
+      }
+
+      #ipod-lcd-screen {
+        flex: 1 1 auto !important;
+        height: auto !important;
+        min-height: 210px;
+        border-radius: var(--ipod-screen-radius, 18px) !important;
+      }
+
+      #click-wheel {
+        width: var(--ipod-wheel-size, 208px) !important;
+        height: var(--ipod-wheel-size, 208px) !important;
+      }
+
+      #btn-select {
+        width: calc(var(--ipod-wheel-size, 208px) * 0.38) !important;
+        height: calc(var(--ipod-wheel-size, 208px) * 0.38) !important;
+      }
+    }
+
+    body.is-standalone #web-portal-header,
+    body.is-standalone #web-companion-card {
+      display: none !important;
+    }
+
+    body.is-standalone main {
+      padding: max(0.45rem, env(safe-area-inset-top)) 0.45rem max(0.45rem, env(safe-area-inset-bottom));
+      min-height: 100dvh;
+      justify-content: center;
+      align-items: center;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col">
+
+  <!-- Hidden file input for adding custom audio tracks (broadened for iOS Files app) -->
+  <input id="audio-file-input" type="file" accept="audio/*,.mp3,.m4a,.m3a,.aac,.wav,.ogg,.flac,.mp4" multiple="" class="hidden">
+  <audio id="real-audio-player" preload="metadata" playsinline=""></audio>
+
+  <!-- Top Web Portal Header & Install Bar -->
+  <header id="web-portal-header" class="w-full border-b border-white/10 bg-zinc-900/80 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-sm font-bold shadow">
+          LP
+        </div>
+        <div>
+          <h1 class="text-sm font-bold tracking-tight text-white">iPod Vinyl Player Web App</h1>
+          <p class="text-[11px] text-zinc-400">Interactive Web Player &amp; Home Screen App</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-download-html" type="button" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-100 text-xs font-medium border border-white/10 transition">
+          Download index.html
+        </button>
+        <button id="btn-install-app" type="button" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white text-xs font-semibold shadow transition flex items-center gap-1.5">
+          <span>Install App</span>
+        </button>
+        <button id="btn-toggle-guide" type="button" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-200 text-xs font-medium border border-white/10 transition">
+          How to Install
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-banner" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-zinc-900/95 text-white text-xs font-medium border border-white/15 shadow-xl opacity-0 pointer-events-none transition-all duration-200">
+    Ready
+  </div>
+
+  <!-- Install Guide Modal / Drawer -->
+  <div id="install-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-zinc-900 border border-white/15 p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-white">Install iPod Vinyl App</h2>
+        <button id="btn-close-modal" type="button" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-300">
+          Close
+        </button>
+      </div>
+
+      <div id="install-status-box" class="p-3 rounded-2xl bg-blue-500/10 border border-blue-400/25 text-xs text-blue-200">If no automatic install prompt appears, open your browser menu (⋮) and choose <strong>Install App</strong> or <strong>Cast, save, and share → Install page as app</strong>.</div>
+
+      <div class="space-y-3 text-xs text-zinc-300">
+        <div class="p-3 rounded-2xl bg-zinc-800/70 border border-white/5 space-y-1">
+          <p class="font-semibold text-white">100% Zero-Dependency Offline &amp; Local Install</p>
+          <p class="text-zinc-400">1. Click <strong>Download index.html</strong> to save this standalone file to your computer (no external CDNs or third-party servers are used).</p>
+          <p class="text-zinc-400">2. Run a local server on your computer (e.g. <code>python -m http.server 8000</code>) or open it from any personal host over HTTPS.</p>
+          <p class="text-zinc-400">3. Open that URL in <strong>Safari</strong> on your iPhone → tap <strong>Share</strong> → <strong>Add to Home Screen</strong>.</p>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-zinc-800/70 border border-white/5 space-y-1">
+          <p class="font-semibold text-white">Android / Chrome / Desktop</p>
+          <p class="text-zinc-400">1. Click <strong>Install App</strong> in the top bar or open the browser menu (⋮).</p>
+          <p class="text-zinc-400">2. Choose <strong>Install App</strong> or <strong>Add to Home Screen</strong> (works on <code>localhost</code> or <strong>HTTPS</strong>).</p>
+        </div>
+      </div>
+
+      <div class="pt-1 flex justify-end">
+        <button id="btn-modal-done" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white">
+          Got It
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6 flex flex-col lg:flex-row items-center lg:items-start justify-center gap-8">
+
+    <!-- Left / Center iPod Hardware Unit -->
+    <div id="ipod-shell-wrapper" class="w-full flex flex-col items-center justify-center lg:w-auto">
+      <div id="ipod-shell" data-theme="silver" class="ipod-shell w-full max-w-[360px] rounded-[42px] p-5 border border-black/15 shadow-2xl transition-all duration-300 flex flex-col gap-5">
+
+        <!-- iPod LCD Display -->
+        <section id="ipod-lcd-screen" class="w-full h-[270px] rounded-2xl bg-zinc-950 text-zinc-100 border-2 border-zinc-800 shadow-inner overflow-hidden flex flex-col relative transition-colors duration-200" style="background-color: rgb(9, 9, 11);">
+
+          <!-- Status Bar with Time -->
+          <header class="h-7 px-3 bg-gradient-to-b from-zinc-800 to-zinc-900 border-b border-white/10 flex items-center justify-between text-[11px] font-semibold tracking-tight shrink-0">
+            <span id="header-title" class="truncate">iPod</span>
+            <span id="status-clock" class="tabular-nums text-zinc-200">10:02 a.m.</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="status-play-indicator" class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-zinc-200">II</span>
+              <span id="status-charging-bolt" class="hidden text-[10px] font-bold text-amber-300">⚡</span>
+              <div id="status-battery" title="Battery: 94%" class="flex items-center">
+                <div class="w-5 h-2.5 rounded-[3px] border border-zinc-300/80 p-[1px] flex items-center bg-zinc-950/70">
+                  <div id="battery-fill" class="h-full w-[85%] rounded-[1.5px] transition-all duration-300 bg-emerald-400" style="width: 94%;"></div>
+                </div>
+                <span class="w-[2px] h-1.5 bg-zinc-300/80 rounded-r-[1px]"></span>
+              </div>
+            </div>
+          </header>
+
+          <!-- Menu / Settings List View -->
+          <div id="menu-view" class="flex-1 overflow-y-auto divide-y divide-white/5" style="background-color: rgb(9, 9, 11);">
+            <ul id="menu-list" class="w-full"><li class="px-3 py-2 text-xs font-medium flex items-center justify-between cursor-pointer transition text-white font-semibold" style="background-color: rgb(37, 99, 235);"><span class="truncate pr-2">Music</span><span class="text-[11px] opacity-90 shrink-0">›</span></li><li class="px-3 py-2 text-xs font-medium flex items-center justify-between cursor-pointer transition text-zinc-100 hover:bg-white/10"><span class="truncate pr-2">Now Playing</span><span class="text-[11px] opacity-90 shrink-0">›</span></li><li class="px-3 py-2 text-xs font-medium flex items-center justify-between cursor-pointer transition text-zinc-100 hover:bg-white/10"><span class="truncate pr-2">+ Audio</span><span class="text-[11px] opacity-90 shrink-0">♪</span></li><li class="px-3 py-2 text-xs font-medium flex items-center justify-between cursor-pointer transition text-zinc-100 hover:bg-white/10"><span class="truncate pr-2">Settings</span><span class="text-[11px] opacity-90 shrink-0">›</span></li></ul>
+          </div>
+
+          <!-- Now Playing View -->
+          <div id="now-playing-view" class="hidden flex-1 p-3 flex flex-col justify-between overflow-hidden">
+            <div class="flex items-center gap-3 min-h-0 flex-1">
+              <!-- Vinyl / Cover Showcase Box -->
+              <div class="w-[132px] h-[132px] rounded-2xl bg-gradient-to-br from-zinc-800 via-zinc-900 to-black border border-white/15 shrink-0 relative flex items-center justify-center overflow-hidden shadow-lg">
+                <!-- Spinning Vinyl Player on Turntable Platter -->
+                <div id="np-vinyl-showcase" class="w-full h-full flex items-center justify-center relative">
+                  <div class="turntable-platter w-[120px] h-[120px]">
+                    <div id="np-vinyl-disc" class="vinyl-disc w-[108px] h-[108px] flex items-center justify-center m-auto" data-vinyl-style="classic">
+                      <div class="vinyl-grooves"></div>
+                      <div class="vinyl-sheen"></div>
+                      <img id="np-vinyl-art" alt="Album Cover" class="w-[46px] h-[46px] rounded-full object-cover object-center relative z-10 border border-zinc-900 shadow block m-auto" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22240%22%20height%3D%22240%22%20viewBox%3D%220%200%20240%20240%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230f172a%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%232563eb%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2338bdf8%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%20%20%20%20%20%20%3Crect%20width%3D%22240%22%20height%3D%22240%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%22120%22%20cy%3D%22120%22%20r%3D%2276%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.28)%22%20stroke-width%3D%223%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%22120%22%20cy%3D%22120%22%20r%3D%2246%22%20fill%3D%22rgba(0%2C0%2C0%2C0.25)%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%3Ctext%20x%3D%22120%22%20y%3D%22132%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%20font-family%3D%22Inter%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22700%22%3ENH%3C%2Ftext%3E%0A%20%20%20%20%20%20%20%20%3C%2Fsvg%3E" data-vinyl-art="auto-cover">
+                      <span class="w-2 h-2 rounded-full bg-zinc-950 border border-white/80 z-20 absolute inset-0 m-auto"></span>
+                    </div>
+                  </div>
+                  <span class="tonearm-pivot"></span>
+                  <span id="np-tonearm-bar" class="tonearm-bar"></span>
+                </div>
+
+                <!-- Standard Cover Art Mode -->
+                <img id="np-cover-art" alt="Cover" class="hidden w-full h-full object-cover" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22240%22%20height%3D%22240%22%20viewBox%3D%220%200%20240%20240%22%3E%0A%20%20%20%20%20%20%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230f172a%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%232563eb%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2338bdf8%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%20%20%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%20%20%20%20%20%20%3Crect%20width%3D%22240%22%20height%3D%22240%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%22120%22%20cy%3D%22120%22%20r%3D%2276%22%20fill%3D%22none%22%20stroke%3D%22rgba(255%2C255%2C255%2C0.28)%22%20stroke-width%3D%223%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%22120%22%20cy%3D%22120%22%20r%3D%2246%22%20fill%3D%22rgba(0%2C0%2C0%2C0.25)%22%2F%3E%0A%20%20%20%20%20%20%20%20%20%20%3Ctext%20x%3D%22120%22%20y%3D%22132%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%20font-family%3D%22Inter%2C%20sans-serif%22%20font-size%3D%2234%22%20font-weight%3D%22700%22%3ENH%3C%2Ftext%3E%0A%20%20%20%20%20%20%20%20%3C%2Fsvg%3E">
+              </div>
+
+              <!-- Track Info -->
+              <div class="flex-1 min-w-0 flex flex-col justify-center gap-1">
+                <p id="np-title" class="text-sm font-bold text-white truncate">Midnight Drive</p>
+                <p id="np-artist" class="text-xs text-zinc-300 truncate">Synthwave Collective</p>
+                <p id="np-album" class="text-[11px] text-zinc-400 truncate">Neon Horizon</p>
+              </div>
+            </div>
+
+            <!-- Scrubber & Timestamps -->
+            <div class="pt-2 space-y-1">
+              <div class="w-full h-2 rounded-full bg-zinc-800 overflow-hidden">
+                <div id="np-progress-bar" class="h-full w-0 rounded-full transition-all duration-150" style="background-color: var(--menu-accent, #2563eb); width: 0%;"></div>
+              </div>
+              <div class="flex justify-between text-[10px] text-zinc-400 tabular-nums">
+                <span id="np-current-time">0:00</span>
+                <span id="np-duration">3:05</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Vinyl Style & Vinyl Art Preview Banner -->
+          <div id="vinyl-style-preview" class="hidden px-3 py-2 bg-zinc-900/95 border-t border-white/10 flex items-center justify-between gap-2 shrink-0">
+            <div class="min-w-0">
+              <p class="text-[10px] uppercase tracking-wider text-zinc-400">Live Preview</p>
+              <p id="vinyl-preview-name" class="text-xs font-semibold text-white truncate">Classic Black · Auto Album Art</p>
+              <p id="vinyl-preview-song" class="text-[10px] text-zinc-400 truncate">Midnight Drive</p>
+            </div>
+            <div class="w-14 h-14 rounded-xl bg-zinc-950 border border-white/10 shrink-0 flex items-center justify-center relative overflow-hidden">
+              <div id="vinyl-preview-disc" data-vinyl-style="classic" class="vinyl-disc is-spinning w-11 h-11 flex items-center justify-center m-auto">
+                <div class="vinyl-grooves"></div>
+                <div class="vinyl-sheen"></div>
+                <img id="vinyl-preview-art" data-vinyl-art="auto-cover" alt="Preview Cover" class="w-5 h-5 rounded-full object-cover object-center relative z-10 border border-zinc-900 block m-auto">
+                <span class="w-1.5 h-1.5 rounded-full bg-zinc-950 border border-white/80 z-20 absolute inset-0 m-auto"></span>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- Click Wheel Controls -->
+        <section class="flex flex-col items-center justify-center py-1">
+          <div id="click-wheel" class="relative w-52 h-52 rounded-full wheel-surface flex items-center justify-center touch-none cursor-grab active:cursor-grabbing">
+            <!-- Menu Button (Top) -->
+            <button id="btn-menu" type="button" class="absolute top-3 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase text-current opacity-85 hover:opacity-100 active:scale-95 transition">
+              MENU
+            </button>
+
+            <!-- Previous Track (Left) -->
+            <button id="btn-prev" type="button" aria-label="Previous Track" class="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full text-current opacity-85 hover:opacity-100 active:scale-95 transition text-xs font-bold">
+              ⏮
+            </button>
+
+            <!-- Next Track (Right) -->
+            <button id="btn-next" type="button" aria-label="Next Track" class="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full text-current opacity-85 hover:opacity-100 active:scale-95 transition text-xs font-bold">
+              ⏭
+            </button>
+
+            <!-- Play / Pause (Bottom) -->
+            <button id="btn-play-pause" type="button" aria-label="Play or Pause" class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-xs font-bold text-current opacity-85 hover:opacity-100 active:scale-95 transition">
+              ▶ / ❚❚
+            </button>
+
+            <!-- Select / Center Button -->
+            <button id="btn-select" type="button" aria-label="Select" class="wheel-center-btn w-20 h-20 rounded-full border border-black/10 flex items-center justify-center text-xs font-semibold active:scale-95 transition z-10">
+              SELECT
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Side Companion Card for Web Access & App Installation -->
+    <aside id="web-companion-card" class="w-full max-w-md rounded-3xl bg-zinc-900/80 border border-white/10 p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-blue-400">Web App Access</span>
+        <span id="app-mode-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-zinc-800 text-zinc-300 border border-white/10">Browser Mode</span>
+      </div>
+
+      <h2 class="text-lg font-bold text-white">Play in Browser or Install to Home Screen</h2>
+      <p class="text-xs leading-relaxed text-zinc-400">
+        This entire iPod vinyl player lives in one <code>index.html</code> file. Drag around the click wheel or tap buttons to browse tracks, customize vinyl finishes and center labels, switch iPod hardware colors, and tint the inner display.
+      </p>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="btn-quick-install" type="button" class="px-3.5 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white text-xs font-semibold transition">
+          Install App
+        </button>
+        <button id="btn-quick-play" type="button" class="px-3.5 py-2.5 rounded-2xl bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-100 text-xs font-semibold border border-white/10 transition">
+          Open Now Playing
+        </button>
+      </div>
+
+      <div class="border-t border-white/10 pt-3 space-y-2 text-xs text-zinc-300">
+        <p class="font-semibold text-white">Self-Contained — Zero Third-Party Dependencies</p>
+        <p class="text-zinc-400">1. Click <strong>Download index.html</strong> to save the complete standalone app (no external scripts, fonts, or CDNs).</p>
+        <p class="text-zinc-400">2. Serve it directly from your own computer over Wi-Fi (<code>python -m http.server 8000</code>) or your own domain, then open in <strong>Safari</strong> → <strong>Share</strong> → <strong>Add to Home Screen</strong>.</p>
+        <p class="text-zinc-400"><strong class="text-zinc-200">Keyboard:</strong> Up/Down arrows scroll, Enter selects, Esc goes back.</p>
+      </div>
+    </aside>
+
+  </main>
+
+  <script>
+    /**
+     * Application state persisted in localStorage
+     */
+    const STATE = {
+      view: 'main',
+      selectedIndex: 0,
+      previousView: 'main',
+      isPlaying: false,
+      showcaseMode: 'vinyl',
+      currentTrackIndex: 0,
+      currentTime: 0,
+      duration: 185,
+      currentCoverUrl: '',
+      theme: localStorage.getItem('ipod_theme') || 'silver',
+      menuColor: '#2563eb',
+      bgColor: localStorage.getItem('ipod_bg_color') || '#09090b',
+      vinylStyle: localStorage.getItem('ipod_vinyl_style') || 'classic',
+      vinylArtMode: localStorage.getItem('ipod_vinyl_art_mode') || 'auto-cover',
+      clickSoundPreset: localStorage.getItem('ipod_click_sound_preset') || 'classic',
+      eqProfile: localStorage.getItem('ipod_eq_profile') || 'flat',
+      batteryLevel: Number(localStorage.getItem('ipod_battery_level')) || 85,
+      isCharging: false,
+      batteryDetected: false,
+      customTracks: []
+    };
+
+    const THEMES = [
+      { id: 'silver', name: 'Silver' },
+      { id: 'black', name: 'Black' },
+      { id: 'blue', name: 'Blue' },
+      { id: 'green', name: 'Green' },
+      { id: 'pink', name: 'Pink' },
+      { id: 'product-red', name: '(PRODUCT)RED' }
+    ];
+
+    const BG_COLORS = [
+      { name: 'Obsidian Dark', hex: '#09090b' },
+      { name: 'Slate Night', hex: '#0f172a' },
+      { name: 'Midnight Indigo', hex: '#1e1b4b' },
+      { name: 'Deep Forest', hex: '#052e16' },
+      { name: 'Warm Espresso', hex: '#271712' },
+      { name: 'Soft Mist', hex: '#e4e4e7' }
+    ];
+
+    const VINYL_STYLES = [
+      { id: 'classic', name: 'Classic Black' },
+      { id: 'colored', name: 'Colored Wax' },
+      { id: 'neon', name: 'Neon Ring' },
+      { id: 'cream', name: 'Vintage Cream' },
+      { id: 'ruby', name: 'Ruby Red' },
+      { id: 'cobalt', name: 'Cobalt Blue' },
+      { id: 'frosted', name: 'Frosted Clear' },
+      { id: 'gold', name: 'Gold Foil' }
+    ];
+
+    const VINYL_ART_MODES = [
+      { id: 'auto-cover', name: 'Auto Album Art' },
+      { id: 'full-label', name: 'Full Label' },
+      { id: 'vinyl-tint', name: 'Vinyl Tint' },
+      { id: 'classic-crest', name: 'Classic Crest' }
+    ];
+
+    const CLICK_SOUND_PRESETS = [
+      { id: 'classic', name: 'Classic Click', freq: 920, dur: 0.025 },
+      { id: 'soft', name: 'Soft Tap', freq: 520, dur: 0.03 },
+      { id: 'retro', name: 'Retro Beep', freq: 1240, dur: 0.04 },
+      { id: 'tick', name: 'Analog Tick', freq: 720, dur: 0.018 },
+      { id: 'off', name: 'Off', freq: 0, dur: 0 }
+    ];
+
+    const EQ_PROFILES = [
+      { id: 'flat', name: 'Flat', bass: 0, treble: 0 },
+      { id: 'bass-boost', name: 'Bass Boost', bass: 7, treble: -1 },
+      { id: 'warm-analog', name: 'Warm Analog', bass: 4, treble: -2 },
+      { id: 'treble-crisp', name: 'Treble Crisp', bass: -1, treble: 6 }
+    ];
+
+    const BUILTIN_TRACKS = [
+      {
+        id: 't1',
+        title: 'Midnight Drive',
+        artist: 'Synthwave Collective',
+        album: 'Neon Horizon',
+        duration: 192,
+        palette: ['#0f172a', '#2563eb', '#38bdf8']
+      },
+      {
+        id: 't2',
+        title: 'Velvet Rain',
+        artist: 'Lo-Fi Lounge',
+        album: 'Evening Tape Vol. 2',
+        duration: 164,
+        palette: ['#1e1b4b', '#8b5cf6', '#f472b6']
+      },
+      {
+        id: 't3',
+        title: 'Solar Flare',
+        artist: 'Astral Groove',
+        album: 'Golden Orbit',
+        duration: 215,
+        palette: ['#451a03', '#d97706', '#fde047']
+      },
+      {
+        id: 't4',
+        title: 'Emerald Echoes',
+        artist: 'Deep Dub Unit',
+        album: 'Subterranean',
+        duration: 178,
+        palette: ['#064e3b', '#10b981', '#a7f3d0']
+      }
+    ];
+
+    let audioCtx = null;
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playClickSound() {
+      if (STATE.clickSoundPreset === 'off') return;
+      const preset = CLICK_SOUND_PRESETS.find(p => p.id === STATE.clickSoundPreset) || CLICK_SOUND_PRESETS[0];
+      try {
+        const ctx = getAudioContext();
+        if (!ctx || !preset.freq) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = STATE.clickSoundPreset === 'retro' ? 'square' : 'triangle';
+        osc.frequency.setValueAtTime(preset.freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + preset.dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + preset.dur);
+      } catch (err) {
+        // Ignore audio errors when blocked by browser autoplay policy
+      }
+    }
+
+    function playTestChime() {
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          const start = ctx.currentTime + idx * 0.09;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.08, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.16);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.17);
+        });
+      } catch (err) {
+        // Ignore errors
+      }
+    }
+
+    function generateSongArtworkDataUrl(track) {
+      const pal = track.palette || ['#18181b', '#2563eb', '#93c5fd'];
+      const initials = (track.album || track.title || 'LP')
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(w => w[0] || '')
+        .join('')
+        .toUpperCase();
+
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+          <defs>
+            <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${pal[0]}"/>
+              <stop offset="55%" stop-color="${pal[1]}"/>
+              <stop offset="100%" stop-color="${pal[2]}"/>
+            </linearGradient>
+          </defs>
+          <rect width="240" height="240" fill="url(#bg)"/>
+          <circle cx="120" cy="120" r="76" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="3"/>
+          <circle cx="120" cy="120" r="46" fill="rgba(0,0,0,0.25)"/>
+          <text x="120" y="132" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="34" font-weight="700">${initials}</text>
+        </svg>
+      `.trim();
+
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
+    function getAllTracks() {
+      return [...BUILTIN_TRACKS, ...STATE.customTracks];
+    }
+
+    function getCurrentTrack() {
+      const tracks = getAllTracks();
+      if (!tracks.length) return BUILTIN_TRACKS[0];
+      const safeIndex = Math.max(0, Math.min(STATE.currentTrackIndex, tracks.length - 1));
+      return tracks[safeIndex];
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast-banner');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 1800);
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${mins}:${rem < 10 ? '0' : ''}${rem}`;
+    }
+
+    function updateStatusClock() {
+      const clockEl = document.getElementById('status-clock');
+      if (!clockEl) return;
+      const now = new Date();
+      clockEl.textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    }
+
+    function updateBatteryUI() {
+      const level = Math.max(0, Math.min(100, Number(STATE.batteryLevel) || 0));
+      STATE.batteryLevel = level;
+      localStorage.setItem('ipod_battery_level', String(level));
+
+      const fillEl = document.getElementById('battery-fill');
+      const containerEl = document.getElementById('status-battery');
+      const boltEl = document.getElementById('status-charging-bolt');
+
+      const chargeLabel = STATE.isCharging ? ' (Charging)' : '';
+      const sourceLabel = STATE.batteryDetected ? '' : ' · Estimated';
+      if (containerEl) {
+        containerEl.setAttribute('title', `Battery: ${level}%${chargeLabel}${sourceLabel}`);
+      }
+      if (boltEl) {
+        boltEl.classList.toggle('hidden', !STATE.isCharging);
+      }
+      if (fillEl) {
+        fillEl.style.width = `${level}%`;
+        fillEl.classList.remove('bg-emerald-400', 'bg-amber-400', 'bg-rose-500');
+        if (STATE.isCharging) {
+          fillEl.classList.add('bg-emerald-400');
+        } else if (level <= 20) {
+          fillEl.classList.add('bg-rose-500');
+        } else if (level <= 45) {
+          fillEl.classList.add('bg-amber-400');
+        } else {
+          fillEl.classList.add('bg-emerald-400');
+        }
+      }
+    }
+
+    async function initRealBatteryDetection() {
+      if (typeof navigator === 'undefined' || typeof navigator.getBattery !== 'function') {
+        STATE.batteryDetected = false;
+        updateBatteryUI();
+        return;
+      }
+
+      try {
+        const battery = await navigator.getBattery();
+        STATE.batteryDetected = true;
+
+        const syncFromHardware = () => {
+          STATE.batteryLevel = Math.round((battery.level ?? 1) * 100);
+          STATE.isCharging = Boolean(battery.charging);
+          updateBatteryUI();
+          if (STATE.view === 'settings') {
+            renderCurrentView();
+          }
+        };
+
+        syncFromHardware();
+        battery.addEventListener('levelchange', syncFromHardware);
+        battery.addEventListener('chargingchange', syncFromHardware);
+      } catch (err) {
+        STATE.batteryDetected = false;
+        updateBatteryUI();
+      }
+    }
+
+    function applyTheme(themeId) {
+      STATE.theme = themeId;
+      localStorage.setItem('ipod_theme', themeId);
+      const shell = document.getElementById('ipod-shell');
+      if (shell) {
+        shell.setAttribute('data-theme', themeId);
+      }
+    }
+
+    function applyBgColor(hex) {
+      STATE.bgColor = hex;
+      localStorage.setItem('ipod_bg_color', hex);
+      const lcdScreen = document.getElementById('ipod-lcd-screen');
+      const menuView = document.getElementById('menu-view');
+      const isLightBg = hex.toLowerCase() === '#e4e4e7';
+
+      if (lcdScreen) {
+        lcdScreen.style.backgroundColor = hex;
+        lcdScreen.classList.toggle('text-zinc-100', !isLightBg);
+        lcdScreen.classList.toggle('text-zinc-900', isLightBg);
+      }
+
+      if (menuView) {
+        menuView.style.backgroundColor = hex;
+      }
+
+      renderCurrentView();
+    }
+
+    function applyVinylStyle(styleId) {
+      STATE.vinylStyle = styleId;
+      localStorage.setItem('ipod_vinyl_style', styleId);
+      const npDisc = document.getElementById('np-vinyl-disc');
+      const previewDisc = document.getElementById('vinyl-preview-disc');
+      if (npDisc) npDisc.setAttribute('data-vinyl-style', styleId);
+      if (previewDisc) previewDisc.setAttribute('data-vinyl-style', styleId);
+      updateVinylStylePreview();
+    }
+
+    function applyVinylArtMode(modeId) {
+      STATE.vinylArtMode = modeId;
+      localStorage.setItem('ipod_vinyl_art_mode', modeId);
+      const npArt = document.getElementById('np-vinyl-art');
+      const previewArt = document.getElementById('vinyl-preview-art');
+      if (npArt) npArt.setAttribute('data-vinyl-art', modeId);
+      if (previewArt) previewArt.setAttribute('data-vinyl-art', modeId);
+      updateVinylStylePreview();
+    }
+
+    function applyEqProfile(profileId) {
+      STATE.eqProfile = profileId;
+      localStorage.setItem('ipod_eq_profile', profileId);
+    }
+
+    function getMenuItemsForView(view) {
+      switch (view) {
+        case 'main':
+          return [
+            { label: 'Music', right: '›', action: () => navigateTo('music') },
+            { label: 'Now Playing', right: '›', action: () => navigateTo('nowPlaying') },
+            {
+              label: '+ Audio',
+              right: '♪',
+              action: () => {
+                document.getElementById('audio-file-input')?.click();
+              }
+            },
+            { label: 'Settings', right: '›', action: () => navigateTo('settings') }
+          ];
+
+        case 'music':
+          return getAllTracks().map((track, idx) => ({
+            label: track.title,
+            right: STATE.currentTrackIndex === idx ? '♪' : '›',
+            action: () => {
+              selectAndPlayTrack(idx);
+            }
+          }));
+
+        case 'settings':
+          return [
+            {
+              label: 'Vinyl View',
+              right: STATE.showcaseMode === 'vinyl' ? 'On' : 'Cover',
+              action: () => {
+                STATE.showcaseMode = STATE.showcaseMode === 'vinyl' ? 'cover' : 'vinyl';
+                showToast(STATE.showcaseMode === 'vinyl' ? 'Showcase: Vinyl View' : 'Showcase: Cover Art');
+                updatePlaybackUI();
+                renderCurrentView();
+              }
+            },
+            {
+              label: 'Color',
+              right: THEMES.find(t => t.id === STATE.theme)?.name || 'Silver',
+              action: () => navigateTo('theme')
+            },
+            {
+              label: 'Background',
+              right: BG_COLORS.find(b => b.hex === STATE.bgColor)?.name || 'Obsidian Dark',
+              action: () => navigateTo('bgColor')
+            },
+            {
+              label: 'Vinyl Style',
+              right: VINYL_STYLES.find(v => v.id === STATE.vinylStyle)?.name || 'Classic Black',
+              action: () => navigateTo('vinylStyle')
+            },
+            {
+              label: 'Vinyl Art',
+              right: VINYL_ART_MODES.find(m => m.id === STATE.vinylArtMode)?.name || 'Auto Album Art',
+              action: () => navigateTo('vinylArtMode')
+            },
+            {
+              label: 'Sound',
+              right: CLICK_SOUND_PRESETS.find(s => s.id === STATE.clickSoundPreset)?.name || 'Classic Click',
+              action: () => navigateTo('sound')
+            },
+            {
+              label: 'Battery',
+              right: `${STATE.batteryLevel}%${STATE.isCharging ? ' ⚡' : ''}`,
+              action: () => {
+                initRealBatteryDetection();
+                const statusText = STATE.isCharging
+                  ? `Battery: ${STATE.batteryLevel}% (Charging)`
+                  : `Battery: ${STATE.batteryLevel}%${STATE.batteryDetected ? '' : ' (Estimated)'}`;
+                showToast(statusText);
+                renderCurrentView();
+              }
+            }
+          ];
+
+        case 'theme':
+          return THEMES.map(t => ({
+            label: t.name,
+            right: STATE.theme === t.id ? '✓' : '',
+            action: () => {
+              applyTheme(t.id);
+              showToast(`Color: ${t.name}`);
+              renderCurrentView();
+            }
+          }));
+
+        case 'bgColor':
+          return BG_COLORS.map(b => ({
+            label: b.name,
+            right: STATE.bgColor.toLowerCase() === b.hex.toLowerCase() ? '✓' : '',
+            action: () => {
+              applyBgColor(b.hex);
+              showToast(`Background: ${b.name}`);
+              renderCurrentView();
+            }
+          }));
+
+        case 'vinylStyle':
+          return VINYL_STYLES.map(v => ({
+            label: v.name,
+            right: STATE.vinylStyle === v.id ? '✓' : '',
+            action: () => {
+              applyVinylStyle(v.id);
+              showToast(`Vinyl: ${v.name}`);
+              renderCurrentView();
+            }
+          }));
+
+        case 'vinylArtMode':
+          return VINYL_ART_MODES.map(m => ({
+            label: m.name,
+            right: STATE.vinylArtMode === m.id ? '✓' : '',
+            action: () => {
+              applyVinylArtMode(m.id);
+              showToast(`Art Mode: ${m.name}`);
+              renderCurrentView();
+            }
+          }));
+
+        case 'sound':
+          return [
+            ...CLICK_SOUND_PRESETS.map(s => ({
+              label: s.name,
+              right: STATE.clickSoundPreset === s.id ? '✓' : '',
+              action: () => {
+                STATE.clickSoundPreset = s.id;
+                localStorage.setItem('ipod_click_sound_preset', s.id);
+                playClickSound();
+                showToast(`Click Sound: ${s.name}`);
+                renderCurrentView();
+              }
+            })),
+            {
+              label: 'EQ Profile',
+              right: EQ_PROFILES.find(e => e.id === STATE.eqProfile)?.name || 'Flat',
+              action: () => navigateTo('eq')
+            },
+            {
+              label: 'Test Chime',
+              right: '♪',
+              action: () => {
+                playTestChime();
+                showToast('Playing test chime');
+              }
+            }
+          ];
+
+        case 'eq':
+          return EQ_PROFILES.map(e => ({
+            label: e.name,
+            right: STATE.eqProfile === e.id ? '✓' : '',
+            action: () => {
+              applyEqProfile(e.id);
+              showToast(`EQ: ${e.name}`);
+              renderCurrentView();
+            }
+          }));
+
+        default:
+          return [];
+      }
+    }
+
+    function navigateTo(nextView) {
+      if (nextView === 'nowPlaying') {
+        STATE.previousView = STATE.view;
+      }
+      STATE.view = nextView;
+      STATE.selectedIndex = 0;
+      renderCurrentView();
+    }
+
+    function goBackMenu() {
+      const backMap = {
+        nowPlaying: STATE.previousView === 'nowPlaying' ? 'main' : STATE.previousView,
+        music: 'main',
+        settings: 'main',
+        theme: 'settings',
+        bgColor: 'settings',
+        vinylStyle: 'settings',
+        vinylArtMode: 'settings',
+        sound: 'settings',
+        eq: 'sound',
+        main: 'main'
+      };
+      STATE.view = backMap[STATE.view] || 'main';
+      STATE.selectedIndex = 0;
+      renderCurrentView();
+    }
+
+    function scrollSelection(delta) {
+      if (STATE.view === 'nowPlaying') {
+        const total = STATE.duration || 180;
+        STATE.currentTime = Math.max(0, Math.min(total, STATE.currentTime + delta * 5));
+        playClickSound();
+        updatePlaybackUI();
+        return;
+      }
+      const items = getMenuItemsForView(STATE.view);
+      if (!items.length) return;
+      STATE.selectedIndex = (STATE.selectedIndex + delta + items.length) % items.length;
+      playClickSound();
+      renderCurrentView();
+    }
+
+    function activateSelectedItem() {
+      if (STATE.view === 'nowPlaying') return;
+      const items = getMenuItemsForView(STATE.view);
+      const item = items[STATE.selectedIndex];
+      if (item && typeof item.action === 'function') {
+        playClickSound();
+        item.action();
+      }
+    }
+
+    function selectAndPlayTrack(index) {
+      const tracks = getAllTracks();
+      if (!tracks.length) return;
+      STATE.currentTrackIndex = (index + tracks.length) % tracks.length;
+      const track = getCurrentTrack();
+      STATE.currentTime = 0;
+      STATE.duration = track.duration || 180;
+      STATE.currentCoverUrl = track.albumArtUrl || generateSongArtworkDataUrl(track);
+      STATE.isPlaying = true;
+      STATE.view = 'nowPlaying';
+
+      const audioEl = document.getElementById('real-audio-player');
+      if (audioEl) {
+        if (track.audioUrl) {
+          audioEl.src = track.audioUrl;
+          audioEl.currentTime = 0;
+          audioEl.play().catch(() => {});
+        } else {
+          audioEl.pause();
+          audioEl.removeAttribute('src');
+        }
+      }
+
+      renderCurrentView();
+    }
+
+    function togglePlayPause() {
+      STATE.isPlaying = !STATE.isPlaying;
+      const track = getCurrentTrack();
+      const audioEl = document.getElementById('real-audio-player');
+      if (audioEl && track && track.audioUrl) {
+        if (STATE.isPlaying) {
+          audioEl.play().catch(() => {});
+        } else {
+          audioEl.pause();
+        }
+      }
+      playClickSound();
+      updatePlaybackUI();
+    }
+
+    function stepTrack(delta) {
+      const tracks = getAllTracks();
+      if (!tracks.length) return;
+      STATE.currentTrackIndex = (STATE.currentTrackIndex + delta + tracks.length) % tracks.length;
+      const track = getCurrentTrack();
+      STATE.currentTime = 0;
+      STATE.duration = track.duration || 180;
+      STATE.currentCoverUrl = track.albumArtUrl || generateSongArtworkDataUrl(track);
+
+      const audioEl = document.getElementById('real-audio-player');
+      if (audioEl) {
+        if (track.audioUrl) {
+          audioEl.src = track.audioUrl;
+          audioEl.currentTime = 0;
+          if (STATE.isPlaying) {
+            audioEl.play().catch(() => {});
+          }
+        } else {
+          audioEl.pause();
+          audioEl.removeAttribute('src');
+        }
+      }
+
+      playClickSound();
+      renderCurrentView();
+    }
+
+    function updateVinylStylePreview() {
+      const previewDisc = document.getElementById('vinyl-preview-disc');
+    function scrollSelection(delta) {
+      if (STATE.view === 'nowPlaying') {
+        const total = STATE.duration || 180;
+        STATE.currentTime = Math.max(0, Math.min(total, STATE.currentTime + delta * 5));
+        const track = getCurrentTrack();
+        const audioEl = document.getElementById('real-audio-player');
+        if (audioEl && track && track.audioUrl && isFinite(audioEl.duration)) {
+          audioEl.currentTime = STATE.currentTime;
+        }
+        playClickSound();
+        updatePlaybackUI();
+        return;
+      }
+      const items = getMenuItemsForView(STATE.view);
+      if (!items.length) return;
+      STATE.selectedIndex = (STATE.selectedIndex + delta + items.length) % items.length;
+      playClickSound();
+      renderCurrentView();
+    }
+    }
+
+    function updatePlaybackUI() {
+      const track = getCurrentTrack();
+      const artSrc = track.albumArtUrl || generateSongArtworkDataUrl(track);
+      STATE.currentCoverUrl = artSrc;
+
+      const indicator = document.getElementById('status-play-indicator');
+      if (indicator) {
+        indicator.textContent = STATE.isPlaying ? '▶' : 'II';
+      }
+
+      const npTitle = document.getElementById('np-title');
+      const npArtist = document.getElementById('np-artist');
+      const npAlbum = document.getElementById('np-album');
+      const npVinylArt = document.getElementById('np-vinyl-art');
+      const npCoverArt = document.getElementById('np-cover-art');
+      const npVinylShowcase = document.getElementById('np-vinyl-showcase');
+      const npVinylDisc = document.getElementById('np-vinyl-disc');
+      const npTonearmBar = document.getElementById('np-tonearm-bar');
+      const progressBar = document.getElementById('np-progress-bar');
+      const curTimeEl = document.getElementById('np-current-time');
+      const durEl = document.getElementById('np-duration');
+
+      if (npTitle) npTitle.textContent = track.title;
+      if (npArtist) npArtist.textContent = track.artist;
+      if (npAlbum) npAlbum.textContent = track.album;
+      if (npVinylArt) {
+        npVinylArt.src = artSrc;
+        npVinylArt.setAttribute('data-vinyl-art', STATE.vinylArtMode);
+      }
+      if (npCoverArt) npCoverArt.src = artSrc;
+
+      if (npVinylDisc) {
+        npVinylDisc.setAttribute('data-vinyl-style', STATE.vinylStyle);
+        if (STATE.isPlaying) {
+          npVinylDisc.classList.add('is-spinning');
+        } else {
+          npVinylDisc.classList.remove('is-spinning');
+        }
+      }
+
+      if (npTonearmBar) {
+        if (STATE.isPlaying) {
+          npTonearmBar.classList.add('is-playing');
+        } else {
+          npTonearmBar.classList.remove('is-playing');
+        }
+      }
+
+      if (npVinylShowcase && npCoverArt) {
+        if (STATE.showcaseMode === 'vinyl') {
+          npVinylShowcase.classList.remove('hidden');
+          npCoverArt.classList.add('hidden');
+        } else {
+          npVinylShowcase.classList.add('hidden');
+          npCoverArt.classList.remove('hidden');
+        }
+      }
+
+      const total = STATE.duration || track.duration || 180;
+      const pct = Math.min(100, Math.max(0, (STATE.currentTime / total) * 100));
+      if (progressBar) progressBar.style.width = `${pct}%`;
+      if (curTimeEl) curTimeEl.textContent = formatTime(STATE.currentTime);
+      if (durEl) durEl.textContent = formatTime(total);
+
+      updateVinylStylePreview();
+    }
+
+    function renderCurrentView() {
+      const headerTitle = document.getElementById('header-title');
+      const menuView = document.getElementById('menu-view');
+      const nowPlayingView = document.getElementById('now-playing-view');
+      const vinylPreview = document.getElementById('vinyl-style-preview');
+      const menuList = document.getElementById('menu-list');
+
+      const titles = {
+        main: 'iPod',
+        music: 'Music',
+        settings: 'Settings',
+        theme: 'Color',
+        bgColor: 'Background',
+        vinylStyle: 'Vinyl Style',
+        vinylArtMode: 'Vinyl Art',
+        sound: 'Sound',
+        eq: 'EQ Profile',
+        nowPlaying: 'Now Playing'
+      };
+
+      if (headerTitle) {
+        headerTitle.textContent = titles[STATE.view] || 'iPod';
+      }
+
+      if (vinylPreview) {
+        if (STATE.view === 'vinylStyle' || STATE.view === 'vinylArtMode') {
+          vinylPreview.classList.remove('hidden');
+          updateVinylStylePreview();
+        } else {
+          vinylPreview.classList.add('hidden');
+        }
+      }
+
+      if (STATE.view === 'nowPlaying') {
+        if (menuView) menuView.classList.add('hidden');
+        if (nowPlayingView) nowPlayingView.classList.remove('hidden');
+        updatePlaybackUI();
+        return;
+      }
+
+      if (menuView) menuView.classList.remove('hidden');
+      if (nowPlayingView) nowPlayingView.classList.add('hidden');
+
+      const items = getMenuItemsForView(STATE.view);
+      if (!menuList) return;
+      menuList.innerHTML = '';
+
+      items.forEach((item, index) => {
+        const li = document.createElement('li');
+        const isSelected = index === STATE.selectedIndex;
+        const isLightBg = STATE.bgColor.toLowerCase() === '#e4e4e7';
+        li.className = `px-3 py-2 text-xs font-medium flex items-center justify-between cursor-pointer transition ${
+          isSelected
+            ? 'text-white font-semibold'
+            : isLightBg
+              ? 'text-zinc-900 hover:bg-black/5'
+              : 'text-zinc-100 hover:bg-white/10'
+        }`;
+        if (isSelected) {
+          li.style.backgroundColor = STATE.menuColor;
+        }
+
+        const leftSpan = document.createElement('span');
+        leftSpan.className = 'truncate pr-2';
+        leftSpan.textContent = item.label;
+
+        const rightSpan = document.createElement('span');
+        rightSpan.className = 'text-[11px] opacity-90 shrink-0';
+        rightSpan.textContent = item.right || '';
+
+        li.appendChild(leftSpan);
+        li.appendChild(rightSpan);
+
+        li.addEventListener('click', () => {
+          STATE.selectedIndex = index;
+          playClickSound();
+          if (typeof item.action === 'function') {
+            item.action();
+          }
+        });
+
+        menuList.appendChild(li);
+      });
+
+      updatePlaybackUI();
+    }
+
+    function createAppIconPngDataUrl(size = 512) {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return '';
+
+        const pad = size * 0.04;
+        const r = size * 0.22;
+
+        // Outer rounded square background
+        ctx.fillStyle = '#09090b';
+        ctx.beginPath();
+        ctx.roundRect(pad, pad, size - pad * 2, size - pad * 2, r);
+        ctx.fill();
+
+        // Silver iPod body inside icon
+        const bodyX = size * 0.2;
+        const bodyY = size * 0.1;
+        const bodyW = size * 0.6;
+        const bodyH = size * 0.8;
+        const bodyGrad = ctx.createLinearGradient(bodyX, bodyY, bodyX + bodyW, bodyY + bodyH);
+        bodyGrad.addColorStop(0, '#f4f4f5');
+        bodyGrad.addColorStop(1, '#a1a1aa');
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.roundRect(bodyX, bodyY, bodyW, bodyH, size * 0.08);
+        ctx.fill();
+
+        // Screen
+        ctx.fillStyle = '#09090b';
+        ctx.beginPath();
+        ctx.roundRect(size * 0.25, size * 0.16, size * 0.5, size * 0.3, size * 0.03);
+        ctx.fill();
+
+        // Mini vinyl disc in screen
+        ctx.fillStyle = '#18181b';
+        ctx.beginPath();
+        ctx.arc(size * 0.5, size * 0.31, size * 0.095, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#2563eb';
+        ctx.beginPath();
+        ctx.arc(size * 0.5, size * 0.31, size * 0.035, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Click wheel
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(size * 0.5, size * 0.67, size * 0.165, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#d4d4d8';
+        ctx.beginPath();
+        ctx.arc(size * 0.5, size * 0.67, size * 0.058, 0, Math.PI * 2);
+        ctx.fill();
+
+        return canvas.toDataURL('image/png');
+      } catch (err) {
+        return '';
+      }
+    }
+
+    function registerServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      const isLocalOrSecure = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      if (!isLocalOrSecure) return;
+
+      const swCode = `
+        const CACHE_NAME = 'ipod-vinyl-app-v2';
+        self.addEventListener('install', (event) => {
+          self.skipWaiting();
+          event.waitUntil(
+            caches.open(CACHE_NAME).then((cache) => cache.addAll([self.registration.scope]).catch(() => {}))
+          );
+        });
+        self.addEventListener('activate', (event) => {
+          event.waitUntil(
+            caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+          );
+          self.clients.claim();
+        });
+        self.addEventListener('fetch', (event) => {
+          if (event.request.method !== 'GET') return;
+          event.respondWith(
+            caches.match(event.request).then((cached) => {
+              return cached || fetch(event.request).then((res) => {
+                const copy = res.clone();
+                caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+                return res;
+              }).catch(() => cached);
+            })
+          );
+        });
+      `.trim();
+
+      try {
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      } catch (err) {
+        // Ignore service worker errors
+      }
+    }
+
+    function downloadCurrentHtmlFile() {
+      try {
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Downloaded index.html');
+      } catch (err) {
+        showToast('Unable to download file here');
+      }
+    }
+
+    function bindInstallFlow() {
+      let deferredInstallPrompt = null;
+      const modal = document.getElementById('install-modal');
+      const statusBox = document.getElementById('install-status-box');
+      const modeBadge = document.getElementById('app-mode-badge');
+      const installBtnTop = document.getElementById('btn-install-app');
+      const installBtnSide = document.getElementById('btn-quick-install');
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      document.body.classList.toggle('is-standalone', isStandalone);
+      if (modeBadge) {
+        modeBadge.textContent = isStandalone ? 'Installed App' : 'Browser Mode';
+      }
+
+      const pngIcon192 = createAppIconPngDataUrl(192);
+      const pngIcon512 = createAppIconPngDataUrl(512);
+      const appleIcon = pngIcon192 || pngIcon512;
+
+      const appleIconLink = document.getElementById('apple-touch-icon-link');
+      if (appleIconLink && appleIcon) {
+        appleIconLink.href = appleIcon;
+      }
+
+      const iconsList = [];
+      if (pngIcon192) {
+        iconsList.push({ src: pngIcon192, sizes: '192x192', type: 'image/png', purpose: 'any' });
+      }
+      if (pngIcon512) {
+        iconsList.push({ src: pngIcon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' });
+      }
+
+      const manifestLink = document.getElementById('dynamic-manifest-link');
+      if (manifestLink && iconsList.length) {
+        const manifestPayload = {
+          name: 'iPod Vinyl Player',
+          short_name: 'iPod Vinyl',
+          description: 'Classic click-wheel iPod vinyl music player.',
+          start_url: window.location.href,
+          scope: './',
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#09090b',
+          theme_color: '#09090b',
+          icons: iconsList
+        };
+        try {
+          const manifestBlob = new Blob([JSON.stringify(manifestPayload)], { type: 'application/manifest+json' });
+          manifestLink.href = URL.createObjectURL(manifestBlob);
+        } catch (err) {
+          // Ignore manifest creation errors on restricted contexts
+        }
+      }
+
+      const openInstallModal = () => {
+        if (modal) modal.classList.remove('hidden');
+      };
+
+      const closeInstallModal = () => {
+        if (modal) modal.classList.add('hidden');
+      };
+
+      const isFileProtocol = location.protocol === 'file:';
+      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+      const updateInstallInstructions = () => {
+        if (!statusBox) return;
+        if (isFileProtocol) {
+          statusBox.innerHTML = 'You opened this file directly (<code>file://</code>). Browsers and iPhone Safari require serving <code>index.html</code> from a local server (<code>python -m http.server 8000</code>) or your own HTTPS address to install to the Home Screen.';
+        } else if (deferredInstallPrompt) {
+          statusBox.innerHTML = 'Ready for one-tap install! Click <strong>Install App</strong> to add iPod Vinyl Player to your device.';
+        } else if (isIOS) {
+          statusBox.innerHTML = 'On <strong>iPhone / iPad</strong>: open this page in <strong>Safari</strong>, tap the <strong>Share</strong> icon (square with arrow up), and tap <strong>Add to Home Screen</strong>.';
+        } else {
+          statusBox.innerHTML = 'If no automatic install prompt appears, open your browser menu (⋮) and choose <strong>Install App</strong> or <strong>Cast, save, and share → Install page as app</strong>.';
+        }
+      };
+
+      updateInstallInstructions();
+
+      const triggerInstall = async () => {
+        playClickSound();
+        updateInstallInstructions();
+
+        if (deferredInstallPrompt) {
+          try {
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            if (choice && choice.outcome === 'accepted') {
+              showToast('App installed!');
+              if (installBtnTop) installBtnTop.textContent = 'Installed ✓';
+              if (installBtnSide) installBtnSide.textContent = 'Installed ✓';
+              return;
+            }
+          } catch (err) {
+            deferredInstallPrompt = null;
+          }
+        }
+
+        openInstallModal();
+      };
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (installBtnTop) installBtnTop.textContent = 'Install App (Ready)';
+        if (installBtnSide) installBtnSide.textContent = 'Install App (Ready)';
+        updateInstallInstructions();
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        document.body.classList.add('is-standalone');
+        if (modeBadge) modeBadge.textContent = 'Installed App';
+        if (installBtnTop) installBtnTop.textContent = 'Installed ✓';
+        if (installBtnSide) installBtnSide.textContent = 'Installed ✓';
+        showToast('iPod Vinyl Player installed');
+      });
+
+      document.getElementById('btn-download-html')?.addEventListener('click', () => {
+        playClickSound();
+        downloadCurrentHtmlFile();
+      });
+      installBtnTop?.addEventListener('click', triggerInstall);
+      installBtnSide?.addEventListener('click', triggerInstall);
+      document.getElementById('btn-toggle-guide')?.addEventListener('click', () => {
+        playClickSound();
+        updateInstallInstructions();
+        openInstallModal();
+      });
+      document.getElementById('btn-close-modal')?.addEventListener('click', closeInstallModal);
+      document.getElementById('btn-modal-done')?.addEventListener('click', closeInstallModal);
+      document.getElementById('btn-quick-play')?.addEventListener('click', () => {
+        playClickSound();
+        navigateTo('nowPlaying');
+      });
+
+      modal?.addEventListener('click', (e) => {
+        if (e.target === modal) closeInstallModal();
+      });
+    }
+
+    function bindControls() {
+      const wheel = document.getElementById('click-wheel');
+      let isDraggingWheel = false;
+      let lastAngle = null;
+      let accumulatedAngle = 0;
+      const stepDegrees = 24;
+
+      const getPointerAngle = (clientX, clientY) => {
+        if (!wheel) return null;
+        const rect = wheel.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = clientX - cx;
+        const dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist < rect.width * 0.16) return null;
+        return (Math.atan2(dy, dx) * 180) / Math.PI;
+      };
+
+      const startWheelDrag = (clientX, clientY, target) => {
+        if (target && target.closest('button')) return;
+        const angle = getPointerAngle(clientX, clientY);
+        if (angle === null) return;
+        isDraggingWheel = true;
+        lastAngle = angle;
+        accumulatedAngle = 0;
+      };
+
+      const moveWheelDrag = (clientX, clientY) => {
+        if (!isDraggingWheel || lastAngle === null) return;
+        const currentAngle = getPointerAngle(clientX, clientY);
+        if (currentAngle === null) return;
+
+        let deltaAngle = currentAngle - lastAngle;
+        if (deltaAngle > 180) deltaAngle -= 360;
+        if (deltaAngle < -180) deltaAngle += 360;
+
+        lastAngle = currentAngle;
+        accumulatedAngle += deltaAngle;
+
+        while (Math.abs(accumulatedAngle) >= stepDegrees) {
+          const direction = accumulatedAngle > 0 ? 1 : -1;
+          scrollSelection(direction);
+          accumulatedAngle -= direction * stepDegrees;
+        }
+      };
+
+      const endWheelDrag = () => {
+        isDraggingWheel = false;
+        lastAngle = null;
+        accumulatedAngle = 0;
+      };
+
+      wheel?.addEventListener('mousedown', (e) => {
+        startWheelDrag(e.clientX, e.clientY, e.target);
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDraggingWheel) return;
+        moveWheelDrag(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('mouseup', endWheelDrag);
+
+      wheel?.addEventListener('touchstart', (e) => {
+        const touch = e.touches[0];
+        if (!touch) return;
+        startWheelDrag(touch.clientX, touch.clientY, e.target);
+      }, { passive: true });
+
+      wheel?.addEventListener('touchmove', (e) => {
+        if (!isDraggingWheel) return;
+        const touch = e.touches[0];
+        if (!touch) return;
+        e.preventDefault();
+        moveWheelDrag(touch.clientX, touch.clientY);
+      }, { passive: false });
+
+      wheel?.addEventListener('touchend', endWheelDrag);
+      wheel?.addEventListener('touchcancel', endWheelDrag);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          scrollSelection(1);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          scrollSelection(-1);
+        } else if (e.key === 'Enter') {
+          if (STATE.view !== 'nowPlaying') {
+            e.preventDefault();
+            activateSelectedItem();
+          }
+        } else if (e.key === 'Escape' || e.key === 'Backspace') {
+          if (STATE.view !== 'main') {
+            e.preventDefault();
+            playClickSound();
+            goBackMenu();
+          }
+        }
+      });
+
+      document.getElementById('btn-menu')?.addEventListener('click', () => {
+        playClickSound();
+        goBackMenu();
+      });
+
+      document.getElementById('btn-select')?.addEventListener('click', () => {
+        activateSelectedItem();
+      });
+
+      document.getElementById('btn-play-pause')?.addEventListener('click', () => {
+        togglePlayPause();
+      });
+
+      document.getElementById('btn-prev')?.addEventListener('click', () => {
+        stepTrack(-1);
+      });
+
+      document.getElementById('btn-next')?.addEventListener('click', () => {
+        stepTrack(1);
+      });
+
+      const fileInput = document.getElementById('audio-file-input');
+      const audioEl = document.getElementById('real-audio-player');
+
+      audioEl?.addEventListener('loadedmetadata', () => {
+        const track = getCurrentTrack();
+        if (track && track.audioUrl && isFinite(audioEl.duration) && audioEl.duration > 0) {
+          track.duration = Math.floor(audioEl.duration);
+          STATE.duration = track.duration;
+          updatePlaybackUI();
+        }
+      });
+
+      audioEl?.addEventListener('timeupdate', () => {
+        const track = getCurrentTrack();
+        if (track && track.audioUrl) {
+          STATE.currentTime = Math.floor(audioEl.currentTime || 0);
+          if (isFinite(audioEl.duration) && audioEl.duration > 0) {
+            STATE.duration = Math.floor(audioEl.duration);
+          }
+          updatePlaybackUI();
+        }
+      });
+
+      audioEl?.addEventListener('ended', () => {
+        stepTrack(1);
+      });
+
+      fileInput?.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        files.forEach((file, idx) => {
+          const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ');
+          const palettes = [
+            ['#1e293b', '#0284c7', '#7dd3fc'],
+            ['#311042', '#9333ea', '#e879f9'],
+            ['#3b0712', '#e11d48', '#fda4af']
+          ];
+          const objectUrl = URL.createObjectURL(file);
+          const newTrack = {
+            id: `custom-${Date.now()}-${idx}`,
+            title: cleanName || 'Custom Track',
+            artist: 'Local Library',
+            album: 'Uploaded Vinyl',
+            duration: 180,
+            audioUrl: objectUrl,
+            palette: palettes[idx % palettes.length]
+          };
+          STATE.customTracks.push(newTrack);
+        });
+        const firstNewIdx = BUILTIN_TRACKS.length + STATE.customTracks.length - files.length;
+        selectAndPlayTrack(firstNewIdx);
+        showToast(`Added ${files.length} track(s)`);
+        fileInput.value = '';
+      });
+    }
+
+    function initApp() {
+      applyTheme(STATE.theme);
+      document.documentElement.style.setProperty('--menu-accent', STATE.menuColor);
+      applyBgColor(STATE.bgColor);
+      applyVinylStyle(STATE.vinylStyle);
+      applyVinylArtMode(STATE.vinylArtMode);
+      applyEqProfile(STATE.eqProfile);
+      adaptShapeToDevice();
+      window.addEventListener('resize', adaptShapeToDevice);
+      window.addEventListener('orientationchange', adaptShapeToDevice);
+      updateStatusClock();
+      updateBatteryUI();
+      initRealBatteryDetection();
+      bindControls();
+      bindInstallFlow();
+      registerServiceWorker();
+      renderCurrentView();
+
+      setInterval(updateStatusClock, 15000);
+      setInterval(() => {
+        if (STATE.isPlaying) {
+          const track = getCurrentTrack();
+          if (track && track.audioUrl) return;
+          const total = STATE.duration || 180;
+          STATE.currentTime += 1;
+          if (STATE.currentTime >= total) {
+            stepTrack(1);
+          } else {
+            updatePlaybackUI();
+          }
+        }
+      }, 1000);
+    }
+
+    function adaptShapeToDevice() {
+      const root = document.documentElement;
+      const w = Math.min(window.innerWidth || screen.width, screen.width || window.innerWidth);
+      const h = Math.max(window.innerHeight || screen.height, screen.height || window.innerHeight);
+      const aspect = h / Math.max(1, w);
+
+      // Detect iPhone hardware form factors by logical screen dimensions & aspect ratio
+      let shellRadius = 40;
+      let screenRadius = 18;
+      let shellPad = 18;
+      let shellGap = 16;
+      let wheelSize = 208;
+
+      if (w <= 375 && aspect < 1.85) {
+        // Classic Home Button iPhones (iPhone SE / 8 / 7 / 6s: 375x667)
+        shellRadius = 24;
+        screenRadius = 12;
+        shellPad = 14;
+        shellGap = 10;
+        wheelSize = 176;
+      } else if (w <= 375 && aspect >= 2.0) {
+        // Compact Notch iPhones (iPhone 13 mini / 12 mini / X / XS / 11 Pro: 375x812)
+        shellRadius = 42;
+        screenRadius = 20;
+        shellPad = 16;
+        shellGap = 14;
+        wheelSize = 192;
+      } else if (w >= 430) {
+        // Large Pro Max / Plus Dynamic Island iPhones (14 Pro Max / 15 Plus / 15 Pro Max / 16 Pro Max: 430x932+)
+        shellRadius = 52;
+        screenRadius = 24;
+        shellPad = 22;
+        shellGap = 20;
+        wheelSize = 232;
+      } else if (w >= 390 && aspect >= 2.1) {
+        // Modern Dynamic Island / Notch Pro & Standard iPhones (12/13/14/15/16/16 Pro: 390x844, 393x852, 402x874)
+        shellRadius = 47;
+        screenRadius = 22;
+        shellPad = 18;
+        shellGap = 16;
+        wheelSize = 212;
+      } else if (w >= 414 && aspect < 1.85) {
+        // Plus Home Button iPhones (iPhone 8 Plus / 7 Plus: 414x736)
+        shellRadius = 28;
+        screenRadius = 14;
+        shellPad = 16;
+        shellGap = 12;
+        wheelSize = 194;
+      } else if (w >= 414) {
+        // XR / 11 / XS Max / 11 Pro Max (414x896)
+        shellRadius = 44;
+        screenRadius = 20;
+        shellPad = 20;
+        shellGap = 18;
+        wheelSize = 220;
+      }
+
+      root.style.setProperty('--ipod-dynamic-radius', `${shellRadius}px`);
+      root.style.setProperty('--ipod-screen-radius', `${screenRadius}px`);
+      root.style.setProperty('--ipod-dynamic-pad', `${shellPad}px`);
+      root.style.setProperty('--ipod-dynamic-gap', `${shellGap}px`);
+      root.style.setProperty('--ipod-wheel-size', `${wheelSize}px`);
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+
+</body></html>
